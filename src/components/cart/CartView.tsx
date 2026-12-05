@@ -69,7 +69,7 @@ export function CartView() {
                       <dl className="mt-2.5 space-y-1.5 text-[10px] uppercase tracking-[0.08em] text-muted sm:text-[11px]">
                         <div className="flex gap-2"><dt>Size:</dt><dd className="text-ink">{item.size}</dd></div>
                         <div className="flex items-center gap-2"><dt>Colour:</dt><dd className="flex items-center gap-1.5 text-ink"><span className="h-2.5 w-2.5 rounded-full border border-ink/20" style={{ backgroundColor: item.color.hex }} />{item.color.name}</dd></div>
-                        <div className="flex flex-wrap items-center gap-2"><dt>Unit price:</dt><dd className="tabular-nums text-ink">{formatINR(item.price)} <span className="ml-1 text-muted line-through">{formatINR(item.compareAtPrice)}</span></dd></div>
+                        <div className="flex flex-wrap items-center gap-2"><dt>Unit price:</dt><dd className="tabular-nums text-ink">{formatINR(item.price)} {item.compareAtPrice > item.price && <span className="ml-1 text-muted line-through">{formatINR(item.compareAtPrice)}</span>}</dd></div>
                       </dl>
                     </div>
                     <p className="shrink-0 text-sm font-semibold tabular-nums sm:text-base">{formatINR(calculateLineTotal(item))}</p>

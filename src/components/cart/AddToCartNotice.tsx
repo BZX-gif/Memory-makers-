@@ -76,7 +76,7 @@ export function AddToCartNotice() {
 
             <div className="mt-4 flex items-center justify-between gap-3 border-t border-ink/15 pt-3 text-[10px] uppercase tracking-[0.08em]">
               <span className="text-muted">
-                {totals.itemCount} {totals.itemCount === 1 ? "tee" : "tees"} · {String(Math.min(totals.itemCount, BUNDLE_QUANTITY)).padStart(2, "0")}/{String(BUNDLE_QUANTITY).padStart(2, "0")}
+                {totals.teeCount} {totals.teeCount === 1 ? "tee" : "tees"} · {String(Math.min(totals.teeCount, BUNDLE_QUANTITY)).padStart(2, "0")}/{String(BUNDLE_QUANTITY).padStart(2, "0")}
               </span>
               <span className="text-muted">
                 Subtotal <span className="ml-1 font-semibold tabular-nums text-ink">{formatINR(totals.subtotal)}</span>

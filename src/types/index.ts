@@ -4,7 +4,7 @@ export const PRODUCT_CATEGORIES = [
   "Stand-Collar Tees",
 ] as const;
 
-export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
+export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number] | "Photo Frames";
 
 export interface ProductColor {
   /** Descriptive label and approximate swatch for a pictured colour, not stock. */
@@ -20,9 +20,9 @@ export interface Product {
   /** Use an explicitly marked sample label until the owner supplies a name. */
   name: string;
   description: string;
-  /** Selling price in INR. Every tee is ₹600; use the pricing module for maths. */
+  /** Starting price in INR; use the pricing module for variant prices and totals. */
   price: number | null;
-  /** Original MRP shown struck through (₹1,200). Display only, never a total. */
+  /** Original MRP, if supplied. Display only, never a total. */
   compareAtPrice: number | null;
   images: string[];
   category: ProductCategory;

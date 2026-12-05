@@ -9,6 +9,7 @@ import { getCollectionByCategory } from "@/data/collections";
 import { getProductBySlug, getRelatedProducts, products } from "@/data/products";
 import { breadcrumbSchema, pageMetadata, priceLine, productDisplayTitle, productSchema } from "@/lib/seo";
 import { UNIT_PRICE } from "@/lib/pricing";
+import { FRAME_PRODUCT_ID } from "@/data/frame-pricing";
 import { formatINR } from "@/lib/utils";
 
 interface ProductPageProps {
@@ -28,12 +29,12 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   return pageMetadata({
     path: `/product/${product.slug}`,
     title: `${title} — ${product.category}`,
-    description: `${product.description} ${formatINR(UNIT_PRICE)} with free shipping. Choose a pictured colour and your requested size, then send the order request on WhatsApp for personal confirmation.`,
+    description: `${product.description} ${product.id === FRAME_PRODUCT_ID ? `From ${formatINR(product.price ?? 0)}` : formatINR(UNIT_PRICE)} with free shipping. Choose a pictured colour and your requested size, then send the order request on WhatsApp for personal confirmation.`,
     image: product.images[0],
     imageAlt: `${title} — supplied front-view photograph`,
     imageWidth: 960,
     imageHeight: 1280,
-    keywords: [title, product.category, "anime graphic tee India", "graphic tee ₹600"],
+    keywords: product.id === FRAME_PRODUCT_ID ? [title, "personalised photo frame"] : [title, product.category, "anime graphic tee India", "graphic tee ₹600"],
   });
 }
 

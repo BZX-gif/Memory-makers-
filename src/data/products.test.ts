@@ -9,13 +9,14 @@ import { isConfirmedPrice } from "@/lib/utils";
 import { ORIGINAL_UNIT_PRICE, UNIT_PRICE } from "@/lib/pricing";
 import { getMaxQuantity, getStockLabel, isProductSoldOut } from "@/lib/products";
 
+const garments = products.filter((product) => product.category !== "Photo Frames");
 const root = process.cwd();
 const sourcePhotos = Array.from({ length: 14 }, (_, index) => `photo_${index + 1}_2026-11-05_14-26-${index < 11 ? "42" : "43"}.jpg`);
 
 describe("real-photo catalogue migration", () => {
   it("accounts for all fourteen garment photos once across thirteen designs", () => {
-    const images = products.flatMap((product) => product.images);
-    expect(products).toHaveLength(13);
+    const images = garments.flatMap((product) => product.images);
+    expect(garments).toHaveLength(13);
     expect(images).toHaveLength(14);
     expect(new Set(images).size).toBe(14);
     expect(images.map((image) => basename(image)).sort()).toEqual([...sourcePhotos].sort());
@@ -53,7 +54,7 @@ describe("real-photo catalogue migration", () => {
   it("has unique real-product identities, labels and valid image-backed colours", () => {
     expect(new Set(products.map((product) => product.id)).size).toBe(products.length);
     expect(new Set(products.map((product) => product.slug)).size).toBe(products.length);
-    for (const product of products) {
+    for (const product of garments) {
       expect(product.id).toMatch(/^mm-real-\d{2}$/);
       // Owner edits to official names, availability and size lists are valid.
       expect(product.name.trim().length).toBeGreaterThan(0);
@@ -73,7 +74,7 @@ describe("real-photo catalogue migration", () => {
   });
 
   it("prices every tee at ₹600 with a ₹1,200 original and configurable stock", () => {
-    for (const product of products) {
+    for (const product of garments) {
       expect(product.price).toBe(600);
       expect(product.compareAtPrice).toBe(1200);
       expect(product.stock === null || (Number.isInteger(product.stock) && product.stock >= 0)).toBe(true);
@@ -87,7 +88,7 @@ describe("real-photo catalogue migration", () => {
 
   it("supplies populated categories, four featured products and a real hero", () => {
     expect(PRODUCT_CATEGORIES).toHaveLength(3);
-    expect(featuredProducts).toHaveLength(4);
+    expect(featuredProducts).toHaveLength(5);
     expect(products).toContain(heroProduct);
     for (const category of PRODUCT_CATEGORIES) expect(products.some((product) => product.category === category)).toBe(true);
     for (const product of featuredProducts) expect(product.images[0]).toContain("/real/");
@@ -100,7 +101,7 @@ describe("real-photo catalogue migration", () => {
       expect(related).toHaveLength(4);
       expect(related).not.toContain(product);
       expect(new Set(related.map((item) => item.id)).size).toBe(4);
-      expect(related[0].category).toBe(product.category);
+      if (products.some((candidate) => candidate.id !== product.id && candidate.category === product.category)) expect(related[0].category).toBe(product.category);
     }
     expect(products.map((product) => product.id)).toEqual(originalOrder);
   });

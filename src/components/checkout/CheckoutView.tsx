@@ -9,7 +9,7 @@ import { FormField } from "@/components/checkout/FormField";
 import { hasConfiguredWhatsApp, storeConfig } from "@/config/store";
 import { useCart } from "@/context/CartContext";
 import { saveOrderDraft } from "@/lib/order";
-import { calculateLineTotal, calculateOrderTotals, ORIGINAL_UNIT_PRICE, SHIPPING_LABEL } from "@/lib/pricing";
+import { calculateLineTotal, calculateOrderTotals, SHIPPING_LABEL } from "@/lib/pricing";
 import { formatINR } from "@/lib/utils";
 import { getDisplayTitle } from "@/lib/seo";
 import { BundleProgress } from "@/components/cart/BundleProgress";
@@ -189,7 +189,7 @@ export function CheckoutView() {
               <ul className="mt-4 space-y-2 text-[10px] leading-relaxed text-muted">
                 <li>— No card, UPI or payment details are requested.</li>
                 <li>— Opening WhatsApp does not place or confirm an order.</li>
-                <li>— Shipping is free on every order. The final amount is fixed at ₹600 per tee, less ₹600 once four or more tees are added.</li>
+                <li>— Shipping is free on every order. Tees are ₹600 each, less ₹600 once four or more tees are added. Frame prices depend on size and do not count towards the tee offer.</li>
               </ul>
             </div>
           </section>
@@ -219,7 +219,7 @@ export function CheckoutView() {
                 <div className="relative aspect-[3/4] bg-stone"><Image src={item.image} alt="" fill sizes="64px" className="object-contain" /></div>
                 <div className="min-w-0">
                   <h3 className="text-xs font-semibold uppercase">{getDisplayTitle(item.name)}</h3>
-                  <p className="mt-2 text-[10px] leading-relaxed text-muted">Size {item.size} / {item.color.name}<br />Qty {item.quantity} × {formatINR(item.price)} <span className="line-through">{formatINR(ORIGINAL_UNIT_PRICE)}</span></p>
+                  <p className="mt-2 text-[10px] leading-relaxed text-muted">Size {item.size} / {item.color.name}<br />Qty {item.quantity} × {formatINR(item.price)} {item.compareAtPrice > item.price && <span className="line-through">{formatINR(item.compareAtPrice)}</span>}</p>
                 </div>
                 <p className="text-xs font-medium tabular-nums">{formatINR(calculateLineTotal(item))}</p>
               </li>

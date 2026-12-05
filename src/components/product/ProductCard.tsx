@@ -5,6 +5,7 @@ import { QuickView } from "@/components/product/QuickView";
 import type { Product } from "@/types";
 import { getAvailabilityLabel, getProductImageAlt, getStockScarcity } from "@/lib/products";
 import { ORIGINAL_UNIT_PRICE, UNIT_PRICE } from "@/lib/pricing";
+import { FRAME_PRODUCT_ID, FRAME_SIZE_PRICES } from "@/data/frame-pricing";
 import { productDisplayTitle } from "@/lib/seo";
 import { formatINR } from "@/lib/utils";
 
@@ -56,10 +57,13 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           <h3 className="text-[12px] font-semibold uppercase leading-snug tracking-[-0.015em] sm:text-sm">{title}</h3>
           <p className="mt-1.5 text-[9px] uppercase tracking-[0.1em] text-muted sm:text-[10px]">{product.category}</p>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-xs tabular-nums sm:text-sm">
-            <span className="font-bold text-ink">{formatINR(UNIT_PRICE)}</span>
-            <span className="text-[11px] text-muted line-through sm:text-xs">{formatINR(ORIGINAL_UNIT_PRICE)}</span>
-            <span className="ml-0.5 border border-ink/25 px-1 py-0.5 text-[7px] font-semibold uppercase tracking-[0.1em] text-muted">50% off</span>
+            <span className="font-bold text-ink">{product.id === FRAME_PRODUCT_ID ? `From ${formatINR(product.price ?? 0)}` : formatINR(UNIT_PRICE)}</span>
+            {product.id !== FRAME_PRODUCT_ID && <><span className="text-[11px] text-muted line-through sm:text-xs">{formatINR(ORIGINAL_UNIT_PRICE)}</span>
+            <span className="ml-0.5 border border-ink/25 px-1 py-0.5 text-[7px] font-semibold uppercase tracking-[0.1em] text-muted">50% off</span></>}
           </p>
+          {product.id === FRAME_PRODUCT_ID && <ul className="mt-2 space-y-1 text-[10px] leading-relaxed text-muted" aria-label="Frame sizes and prices">
+            {Object.entries(FRAME_SIZE_PRICES).map(([size, price]) => <li key={size}>{size} · {formatINR(price)}</li>)}
+          </ul>}
         </div>
       </Link>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-2">

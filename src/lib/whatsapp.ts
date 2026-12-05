@@ -1,6 +1,7 @@
+import { FRAME_PRODUCT_ID } from "@/data/frame-pricing";
 import { hasConfiguredWhatsApp, storeConfig } from "@/config/store";
 import type { CartItem, CheckoutCustomer } from "@/types";
-import { calculateLineTotal, calculateOrderTotals, SHIPPING_LABEL, UNIT_PRICE } from "@/lib/pricing";
+import { calculateLineTotal, calculateOrderTotals, SHIPPING_LABEL, unitPrice } from "@/lib/pricing";
 import { clampQuantity, formatINR } from "@/lib/utils";
 import { normalizeIndianMobile } from "@/lib/validation";
 import { getDisplayTitle } from "@/lib/seo";
@@ -75,11 +76,15 @@ export function buildWhatsAppMessage({ reference, customer, items }: BuildMessag
         `Size: ${cleanMessageField(item.size, 12)}`,
         `Color: ${cleanMessageField(item.color.name, 40)}`,
         `Quantity: ${item.quantity}`,
-        `Unit Price: ${formatINR(UNIT_PRICE)}`,
+        `Unit Price: ${formatINR(unitPrice(item))}`,
         `Item Total: ${formatINR(calculateLineTotal(item))}`,
         "",
       );
     });
+
+    if (orderItems.some((item) => item.productId === FRAME_PRODUCT_ID)) {
+      lines.push("I will share the photo, names and date for the personalised frame on WhatsApp.", "");
+    }
 
     const instructions = cleanMessageField(customer.instructions, 300);
     if (instructions) lines.push(`Delivery Note: ${instructions}`, "");

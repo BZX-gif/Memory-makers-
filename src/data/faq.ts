@@ -15,7 +15,7 @@ export interface FaqEntry {
 export const faqs: FaqEntry[] = [
   {
     question: "How much does a tee cost?",
-    answer: `Every piece in the collection sells for ${formatINR(UNIT_PRICE)}, shown next to its ${formatINR(ORIGINAL_UNIT_PRICE)} MRP struck through. Shipping is free on every order, and an order holding ${BUNDLE_QUANTITY} or more tees gets a single ${formatINR(BUNDLE_DISCOUNT)} discount — the discount is applied once per order, not per tee.`,
+    answer: `Every tee in the collection sells for ${formatINR(UNIT_PRICE)}, shown next to its ${formatINR(ORIGINAL_UNIT_PRICE)} MRP struck through. Photo frame prices vary by size. Shipping is free on every order, and an order holding ${BUNDLE_QUANTITY} or more tees gets a single ${formatINR(BUNDLE_DISCOUNT)} discount — the discount is applied once per order, not per tee.`,
   },
   {
     question: "Can I pay on the website?",

@@ -10,6 +10,8 @@ import { filterProducts, type ProductSortOption } from "@/lib/products";
 import { products } from "@/data/products";
 import { PRODUCT_CATEGORIES, type ProductCategory } from "@/types";
 
+const shopCategories: readonly ProductCategory[] = [...PRODUCT_CATEGORIES, "Photo Frames"];
+
 const sortOptions = [
   { value: "featured", label: "Curated" },
   { value: "price-asc", label: "Price: low to high" },
@@ -26,7 +28,7 @@ export function ShopExperience() {
   const [availableOnly, setAvailableOnly] = useState(false);
 
   const categoryParam = searchParams.get("category");
-  const category = PRODUCT_CATEGORIES.includes(categoryParam as ProductCategory)
+  const category = shopCategories.includes(categoryParam as ProductCategory)
     ? (categoryParam as ProductCategory)
     : "All";
 
@@ -65,7 +67,7 @@ export function ShopExperience() {
       <section className="border-b border-ink/15" aria-label="Product filters">
         <div className="frame py-5">
           <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by collection">
-            {["All", ...PRODUCT_CATEGORIES].map((item) => (
+            {["All", ...shopCategories].map((item) => (
               <button
                 key={item}
                 type="button"
@@ -115,7 +117,7 @@ export function ShopExperience() {
       </section>
 
       <section className="frame py-10 sm:py-14" aria-live="polite" aria-busy="false">
-        {(sort === "price-asc" || sort === "price-desc") && <p className="mb-6 text-xs leading-6 text-muted">Every piece is ₹600 (MRP ₹1,200), so price sorting falls back to the label order.</p>}
+        {(sort === "price-asc" || sort === "price-desc") && <p className="mb-6 text-xs leading-6 text-muted">Frame prices shown are starting prices; select a size to see its price.</p>}
         <div className="mb-8 flex items-center justify-between gap-5">
           <p className="eyebrow text-muted">{visibleProducts.length} {visibleProducts.length === 1 ? "piece" : "pieces"} {category !== "All" && `/ ${category}`}</p>
           {(query || category !== "All" || availableOnly || sort !== "featured") && (

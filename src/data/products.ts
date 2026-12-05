@@ -1,4 +1,5 @@
 import type { Product, ProductCategory } from "@/types";
+import { FRAME_PRODUCT_ID, FRAME_SIZE_PRICES } from "@/data/frame-pricing";
 
 /**
  * REAL-PHOTO CATALOGUE — owner-editable, no database required.
@@ -6,7 +7,7 @@ import type { Product, ProductCategory } from "@/types";
  * All descriptions refer only to visible artwork, colours and garment features.
  * "Sample NN" names are descriptive editing labels, NOT official product names.
  *
- * PRICING: every tee is ₹600 (compareAtPrice ₹1,200). These fields are for
+ * PRICING: every tee is ₹600 (compareAtPrice ₹1,200); frame prices vary by size. These fields are for
  * display; all totals are produced by src/lib/pricing.ts.
  *
  * STOCK: `stock` is a manually configured units-available figure used for the
@@ -243,12 +244,29 @@ export const products: Product[] = [
     stock: 5,
     details: ["Short sleeves and a crew neckline", "Pink-and-white Sukuna character front print", "Material, fit and measurements: awaiting owner confirmation"],
   },
+  {
+    id: FRAME_PRODUCT_ID,
+    slug: "personalised-couple-photo-frame",
+    name: "Personalised couple photo frame",
+    description: "A personalised black photo frame featuring a couple's photograph, names and date. The image shows an example design; share your personalisation details with the team on WhatsApp.",
+    price: Math.min(...Object.values(FRAME_SIZE_PRICES)),
+    compareAtPrice: null,
+    images: [`${real}/personalised-couple-frame.png`],
+    category: "Photo Frames",
+    availableSizes: Object.keys(FRAME_SIZE_PRICES),
+    availableColors: [{ name: "Black", hex: "#171716", image: `${real}/personalised-couple-frame.png` }],
+    featured: true,
+    inStock: null,
+    stock: null,
+    details: ["Personalised with your photograph, names and date", "Available in three sizes", "Share your photo and personalisation details on WhatsApp"],
+  },
 ];
 
-export const featuredProducts = products.filter((product) => product.featured);
+export const featuredProducts = products.filter((product) => product.featured).sort((a, b) => Number(b.id === FRAME_PRODUCT_ID) - Number(a.id === FRAME_PRODUCT_ID));
 export const heroProduct = products.find((product) => product.id === "mm-real-14") ?? products[0];
 
 export const categoryDescriptions: Record<ProductCategory, string> = {
+  "Photo Frames": "Personalised photo frames for your special memories.",
   "Graphic Tees": "Character graphics on the pictured crew-neck T-shirts.",
   "Graphic Polos": "Front artwork, fold-down collars and button plackets.",
   "Stand-Collar Tees": "Character prints on the pictured upright-collar styles.",
