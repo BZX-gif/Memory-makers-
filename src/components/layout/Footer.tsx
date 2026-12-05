@@ -11,6 +11,7 @@ import { PRODUCT_CATEGORIES } from "@/types";
 
 const shopLinks = [
   ["All pieces", "/shop"],
+  ["Memory frames", "/frames"],
   ...PRODUCT_CATEGORIES.map((category) => [category, `/shop?category=${encodeURIComponent(category)}`]),
 ];
 
@@ -25,7 +26,7 @@ const helpLinks = [
 
 export function Footer() {
   const whatsappUrl = hasConfiguredWhatsApp()
-    ? buildWhatsAppUrl(`Hello ${storeConfig.brandName}, I would like to ask about your T-shirts.`)
+    ? buildWhatsAppUrl(`Hello ${storeConfig.brandName}, I would like to ask about your collection.`)
     : null;
   const dropAlertUrl = hasConfiguredWhatsApp()
     ? buildWhatsAppUrl(`Hello ${storeConfig.brandName}, please send me a message when a new drop lands.`)

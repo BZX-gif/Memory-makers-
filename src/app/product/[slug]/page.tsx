@@ -48,7 +48,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const crumbs = [
     { name: "Home", path: "/" },
-    { name: "Shop", path: "/shop" },
+    ...(product.id === FRAME_PRODUCT_ID ? [{ name: "Memory Frames", path: "/frames" }] : [{ name: "Shop", path: "/shop" }]),
     ...(collection ? [{ name: collection.category, path: `/collections/${collection.slug}` }] : []),
     { name: title, path: `/product/${product.slug}` },
   ];
@@ -58,7 +58,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       <JsonLd data={[breadcrumbSchema(crumbs), productSchema(product)]} />
       <div className="frame py-5">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[9px] uppercase tracking-[0.13em] text-muted">
-          <Link href="/shop" className="transition-colors hover:text-ink">Shop</Link><span>/</span>
+          <Link href={product.id === FRAME_PRODUCT_ID ? "/frames" : "/shop"} className="transition-colors hover:text-ink">{product.id === FRAME_PRODUCT_ID ? "Memory frames" : "Shop"}</Link><span>/</span>
           {collection && (
             <>
               <Link href={`/collections/${collection.slug}`} className="transition-colors hover:text-ink">{product.category}</Link><span>/</span>
@@ -69,7 +69,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       </div>
       <ProductDetails key={product.id} product={product} />
 
-      <section className="border-t border-ink/15 bg-chalk py-16 sm:py-24" aria-labelledby="related-heading">
+      {related.length > 0 && <section className="border-t border-ink/15 bg-chalk py-16 sm:py-24" aria-labelledby="related-heading">
         <div className="frame">
           <div className="mb-9 flex items-end justify-between border-b border-ink/20 pb-6">
             <div>
@@ -88,7 +88,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           )}
           <p className="mt-8 text-[10px] uppercase leading-relaxed tracking-[0.13em] text-muted">{priceLine()}</p>
         </div>
-      </section>
+      </section>}
     </>
   );
 }

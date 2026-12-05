@@ -55,7 +55,7 @@ export function CartView() {
 
       <div className="mt-8 grid gap-10 lg:grid-cols-12 lg:gap-10">
         <section className="lg:col-span-8" aria-label="Items in your bag">
-          <BundleProgress totals={totals} className="mb-2 max-w-md" />
+          {totals.teeCount > 0 && <BundleProgress totals={totals} className="mb-2 max-w-md" />}
           <ul className="mt-6 border-t border-ink/15">
             {items.map((item) => (
               <li key={item.key} className="grid grid-cols-[92px_1fr] gap-4 border-b border-ink/15 py-6 sm:grid-cols-[140px_1fr] sm:gap-6 sm:py-7">

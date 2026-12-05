@@ -17,9 +17,10 @@ import { siteUrl, storeConfig } from "@/config/store";
 export const metadata: Metadata = {
   ...pageMetadata({
     path: "/",
-    description: `${storeConfig.brandName} — ${storeConfig.tagline} Character graphic T-shirts, polos and stand-collar tees photographed in the real collection. ₹600 per tee, free shipping across India, orders confirmed personally on WhatsApp.`,
+    description: `${storeConfig.brandName} — ${storeConfig.tagline} Personalised photo frames and character graphic T-shirts, polos and stand-collar tees. ₹600 per tee, free shipping across India, orders confirmed personally on WhatsApp.`,
     keywords: [
       "Memory Makers",
+      "personalised photo frames India",
       "anime graphic t-shirts India",
       "graphic tees online India",
       "anime streetwear India",
@@ -29,7 +30,7 @@ export const metadata: Metadata = {
     ],
   }),
   title: {
-    default: `${storeConfig.brandName} | ${storeConfig.tagline} Anime Graphic Tees India`,
+    default: `${storeConfig.brandName} | ${storeConfig.tagline} Personalised Frames & Graphic Tees`,
     template: `%s — ${storeConfig.brandName}`,
   },
   metadataBase: new URL(siteUrl),

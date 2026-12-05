@@ -98,9 +98,9 @@ describe("real-photo catalogue migration", () => {
     const originalOrder = products.map((product) => product.id);
     for (const product of products) {
       const related = getRelatedProducts(product);
-      expect(related).toHaveLength(4);
+      expect(related).toHaveLength(product.category === "Photo Frames" ? 0 : 4);
       expect(related).not.toContain(product);
-      expect(new Set(related.map((item) => item.id)).size).toBe(4);
+      expect(new Set(related.map((item) => item.id)).size).toBe(related.length);
       if (products.some((candidate) => candidate.id !== product.id && candidate.category === product.category)) expect(related[0].category).toBe(product.category);
     }
     expect(products.map((product) => product.id)).toEqual(originalOrder);

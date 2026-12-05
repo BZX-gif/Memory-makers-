@@ -149,7 +149,7 @@ export function QuickView({ product }: { product: Product }) {
                     <span className="border border-ink/25 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em]">50% off</span></>}
                   </p>
                   <p className="mt-2 flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">
-                    <Truck size={12} strokeWidth={1.5} aria-hidden="true" /> Shipping {SHIPPING_LABEL} · 4 tees = ₹600 off
+                    <Truck size={12} strokeWidth={1.5} aria-hidden="true" /> Shipping {SHIPPING_LABEL}{product.id !== FRAME_PRODUCT_ID && " · 4 tees = ₹600 off"}
                   </p>
 
                   <p className="mt-4 line-clamp-3 text-xs leading-6 text-muted">{product.description}</p>

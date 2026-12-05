@@ -63,8 +63,8 @@ export function ProductPurchase({
       </p>
       <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">
         <span className="inline-flex items-center gap-1.5"><Truck size={13} strokeWidth={1.5} aria-hidden="true" /> Shipping {SHIPPING_LABEL}</span>
-        <span aria-hidden="true">/</span>
-        <span>{BUNDLE_QUANTITY} tees = ₹{BUNDLE_DISCOUNT} off</span>
+        {product.id !== FRAME_PRODUCT_ID && <><span aria-hidden="true">/</span>
+        <span>{BUNDLE_QUANTITY} tees = ₹{BUNDLE_DISCOUNT} off</span></>}
       </p>
 
       {scarcity && (
@@ -176,7 +176,7 @@ export function ProductPurchase({
           </details>
           <details className="group border-b border-ink/20 py-5">
             <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold uppercase tracking-[0.1em]">Ordering & delivery <span className="text-lg font-light group-open:rotate-45">+</span></summary>
-            <p className="mt-4 text-xs leading-6 text-muted">Shipping is free. Four or more tees receive ₹600 off once; frames do not count towards the tee offer. No payment is taken here — send your request on WhatsApp and the team confirms delivery details with you.</p>
+            <p className="mt-4 text-xs leading-6 text-muted">{product.id === FRAME_PRODUCT_ID ? "Shipping is free. After sending your request, share your photograph, names and date on WhatsApp. The team confirms your personalisation and delivery details before accepting your order." : "₹600 per tee with free shipping. Four or more tees receive ₹600 off once. No payment is taken here — send your request on WhatsApp and the team confirms delivery details with you."}</p>
           </details>
         </div>
       </div>

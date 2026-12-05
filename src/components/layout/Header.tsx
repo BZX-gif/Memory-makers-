@@ -14,6 +14,7 @@ import { Wordmark } from "./Wordmark";
 const navigation = [
   { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
+  { label: "Frames", href: "/frames" },
   { label: "Collections", href: "/collections" },
   { label: "Journal", href: "/journal" },
   { label: "About", href: "/about" },
@@ -25,6 +26,7 @@ function announcementLines() {
     `Free shipping on every order · India-wide`,
     `${formatINR(UNIT_PRICE)} per tee · MRP ${formatINR(ORIGINAL_UNIT_PRICE)}`,
     `${BUNDLE_QUANTITY}+ tees unlock ${formatINR(BUNDLE_DISCOUNT)} off`,
+    "Personalised memory frames from ₹399",
     "Every order confirmed personally on WhatsApp",
   ];
 }
@@ -162,7 +164,7 @@ export function Header() {
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
           >
-            <nav className="frame flex flex-1 flex-col justify-center" aria-label="Mobile navigation">
+            <nav className="frame flex flex-1 flex-col justify-start overflow-y-auto py-4 sm:justify-center" aria-label="Mobile navigation">
               {navigation.map((item, index) => (
                 <motion.div
                   key={item.label}
@@ -173,7 +175,7 @@ export function Header() {
                   <Link
                     href={item.href}
                     onClick={() => setMenuOpen(false)}
-                    className="group flex items-center justify-between border-b border-ink/20 py-5 text-[clamp(2.1rem,9vw,3.6rem)] font-semibold uppercase leading-none tracking-[-0.055em]"
+                    className="group flex items-center justify-between border-b border-ink/20 py-3 text-[clamp(1.8rem,7vw,3.2rem)] sm:py-5 font-semibold uppercase leading-none tracking-[-0.055em]"
                   >
                     <span>{item.label}</span>
                     <ArrowUpRight size={28} strokeWidth={1.2} className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
@@ -182,8 +184,8 @@ export function Header() {
               ))}
             </nav>
             <div className="frame flex items-end justify-between border-t border-ink/15 py-7">
-              <p className="eyebrow leading-relaxed text-muted">Art · Words · Ideas<br />Made wearable.</p>
-              <p className="font-serif text-2xl italic">Wear your memories.</p>
+              <p className="eyebrow leading-relaxed text-muted">Stories to wear.<br />Moments to keep.</p>
+              <p className="font-serif text-2xl italic">Make room for memories.</p>
             </div>
           </motion.div>
         )}

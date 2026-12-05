@@ -11,12 +11,12 @@ export function BrandStatement() {
         <Reveal>
           <p className="eyebrow text-chalk/50">Our point of view</p>
           <h2 id="statement-heading" className="mt-8 max-w-[1300px] text-[clamp(3.4rem,8.3vw,9rem)] font-semibold uppercase leading-[0.84] tracking-tightest">
-            More than<br />what you <span className="font-serif font-normal normal-case italic tracking-normal">wear.</span>
+            For the stories<br />you <span className="font-serif font-normal normal-case italic tracking-normal">keep.</span>
           </h2>
         </Reveal>
         <Reveal className="mt-12 grid gap-8 border-t border-chalk/20 pt-8 md:grid-cols-2 lg:ml-[35%]" delay={0.1}>
-          <p className="text-lg leading-relaxed sm:text-xl">A character you recognise. A story that stays with you. An expression of your own.</p>
-          <p className="max-w-md text-sm leading-7 text-chalk/60">Explore character graphics across crew-neck tees, polos and stand-collar styles. Start with the artwork that feels like you.</p>
+          <p className="text-lg leading-relaxed sm:text-xl">A character you recognise. A moment you never want to forget. A story that feels like yours.</p>
+          <p className="max-w-md text-sm leading-7 text-chalk/60">From graphic tees to personalised frames, discover pieces that give your favourite stories a place in everyday life.</p>
         </Reveal>
       </div>
     </section>
@@ -36,16 +36,16 @@ export function BrandStory() {
         />
       </Reveal>
       <Reveal className="flex flex-col justify-center pt-10 lg:col-span-5 lg:pt-0" delay={0.12}>
-        <p className="eyebrow text-muted">03 / The stories you wear</p>
+        <p className="eyebrow text-muted">03 / The stories you keep</p>
         <h2 id="story-heading" className="mt-6 text-[clamp(2.8rem,5vw,5.5rem)] font-semibold uppercase leading-[0.9] tracking-[-0.055em]">
           Find your<br /><span className="font-serif font-normal normal-case italic tracking-normal">connection.</span>
         </h2>
-        <p className="mt-7 text-sm leading-7 text-muted">Browse the supplied product photographs, choose a pictured colour and request your preferred size. The team confirms the details with you before accepting an order.</p>
+        <p className="mt-7 text-sm leading-7 text-muted">Browse our photographed collection, choose what speaks to you, and send your request. The team confirms the details with you before accepting an order.</p>
         <div className="mt-8 space-y-5 border-t border-ink/15 pt-7">
           {[
             ["01", "See the actual collection", "The catalogue uses the supplied photographs, not demonstration designs."],
-            ["02", "Choose your expression", "Character graphics, distinct colours and three pictured collar styles."],
-            ["03", "Confirm before you commit", "₹600 per tee, free shipping, ₹600 off at four tees. Ask about fabric, fit and availability — no payment is taken here."],
+            ["02", "Choose your expression", "Graphic tees for the stories you wear, and personalised frames for the moments you keep."],
+            ["03", "Confirm before you commit", "Ask about your chosen piece, personalisation and availability on WhatsApp — no payment is taken here."],
           ].map(([number, title, copy]) => (
             <div key={number} className="grid grid-cols-[28px_1fr] gap-3">
               <span className="pt-0.5 text-[9px] text-muted">{number}</span>

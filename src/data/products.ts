@@ -278,7 +278,7 @@ export function getProductBySlug(slug: string) {
 
 export function getRelatedProducts(product: Product, limit = 4) {
   return products
-    .filter((candidate) => candidate.id !== product.id)
+    .filter((candidate) => candidate.id !== product.id && (candidate.category === "Photo Frames") === (product.category === "Photo Frames"))
     .sort((a, b) => {
       const categoryScore = Number(b.category === product.category) - Number(a.category === product.category);
       return categoryScore || a.name.localeCompare(b.name);
