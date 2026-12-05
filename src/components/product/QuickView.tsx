@@ -11,6 +11,7 @@ import { getMaxQuantity, getProductImage, getSizeOptions, getStockScarcity, isPr
 import { ORIGINAL_UNIT_PRICE, SHIPPING_LABEL, UNIT_PRICE } from "@/lib/pricing";
 import { formatINR, getDisplayTitle } from "@/lib/utils";
 import type { Product, ProductColor } from "@/types";
+import { FRAME_PRODUCT_ID, FRAME_SIZE_PRICES } from "@/data/frame-pricing";
 
 /**
  * Compact quick view from a product card. Same price, stock and cart rules as
@@ -143,9 +144,9 @@ export function QuickView({ product }: { product: Product }) {
                   </h2>
 
                   <p className="mt-4 flex flex-wrap items-baseline gap-2">
-                    <span className="text-2xl font-semibold tabular-nums tracking-[-0.03em]">{formatINR(UNIT_PRICE)}</span>
-                    <span className="text-sm text-muted line-through">{formatINR(ORIGINAL_UNIT_PRICE)}</span>
-                    <span className="border border-ink/25 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em]">50% off</span>
+                    <span className="text-2xl font-semibold tabular-nums tracking-[-0.03em]">{product.id === FRAME_PRODUCT_ID ? `${size ? "" : "From "}${formatINR(FRAME_SIZE_PRICES[size] ?? product.price ?? 0)}` : formatINR(UNIT_PRICE)}</span>
+                    {product.id !== FRAME_PRODUCT_ID && <><span className="text-sm text-muted line-through">{formatINR(ORIGINAL_UNIT_PRICE)}</span>
+                    <span className="border border-ink/25 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.12em]">50% off</span></>}
                   </p>
                   <p className="mt-2 flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">
                     <Truck size={12} strokeWidth={1.5} aria-hidden="true" /> Shipping {SHIPPING_LABEL} · 4 tees = ₹600 off
@@ -166,7 +167,7 @@ export function QuickView({ product }: { product: Product }) {
                           aria-pressed={size === option}
                           className={`min-w-11 border px-3 py-2 text-[11px] font-medium transition-colors ${size === option ? "border-ink bg-ink text-chalk" : "border-ink/25 hover:border-ink"}`}
                         >
-                          {option}
+                          {option}{product.id === FRAME_PRODUCT_ID && ` · ${formatINR(FRAME_SIZE_PRICES[option])}`}
                         </button>
                       ))}
                     </div>

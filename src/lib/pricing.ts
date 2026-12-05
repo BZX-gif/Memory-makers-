@@ -1,3 +1,5 @@
+import { FRAME_PRODUCT_ID, FRAME_SIZE_PRICES } from "@/data/frame-pricing";
+
 /**
  * THE ONLY PRICING SOURCE OF TRUTH.
  *
@@ -6,7 +8,7 @@
  * values from this file. Never hardcode a rupee amount in a component.
  *
  * Rules:
- *  - Every T-shirt sells for ₹600 (original ₹1,200).
+ *  - Every T-shirt sells for ₹600 (original ₹1,200); frame prices vary by size.
  *  - Shipping is always free.
  *  - 4 or more tees unlock exactly one ₹600 bundle discount per order.
  *    The discount is never multiplied — 8 tees still get one ₹600 discount.
@@ -22,12 +24,26 @@ export const SHIPPING_LABEL = "FREE";
 /** Maximum quantity a customer may hold of any single variant. */
 export const MAX_LINE_QUANTITY = 10;
 
-export type PriceableItem = { quantity: number };
+export type PriceableItem = { quantity: number; productId?: string; size?: string };
+
+/** Resolve prices from catalogue policy, never persisted browser values. */
+export function unitPrice(item: Pick<PriceableItem, "productId" | "size">): number {
+  if (item.productId === FRAME_PRODUCT_ID) return FRAME_SIZE_PRICES[item.size ?? ""] ?? 0;
+  return UNIT_PRICE;
+}
+export function originalUnitPrice(item: Pick<PriceableItem, "productId" | "size">): number {
+  return item.productId === FRAME_PRODUCT_ID ? unitPrice(item) : ORIGINAL_UNIT_PRICE;
+}
+export function productSizePrice(productId: string, size: string): number {
+  return unitPrice({ productId, size });
+}
 
 export interface OrderTotals {
-  /** Total number of tees in the order. */
+  /** Total number of items in the order. */
   itemCount: number;
-  /** Quantity × ₹600, before any bundle reward. */
+  /** Only apparel counts toward the tee bundle. */
+  teeCount: number;
+  /** Sum of line totals, before any bundle reward. */
   subtotal: number;
   /** Exactly ₹600 when 4+ tees are present, otherwise ₹0. */
   bundleDiscount: number;
@@ -41,7 +57,7 @@ export interface OrderTotals {
   bundleUnlocked: boolean;
   /** Bundle progress from 0 to 1, for progress indicators. */
   bundleProgress: number;
-  /** ₹1,200 − ₹600 on every tee, plus the bundle reward. */
+  /** Tee savings against original prices, plus the bundle reward. */
   savings: number;
 }
 
@@ -50,14 +66,14 @@ function safeQuantity(value: unknown): number {
   return Math.min(MAX_LINE_QUANTITY, Math.max(0, Math.floor(value)));
 }
 
-/** ₹600 × quantity. Always a whole, formatted rupee amount. */
+/** Catalogue unit price × quantity. */
 export function calculateLineTotal(item: PriceableItem): number {
-  return safeQuantity(item?.quantity) * UNIT_PRICE;
+  return safeQuantity(item?.quantity) * unitPrice(item ?? {});
 }
 
 /** The same value as the product page, used on every list surface. */
 export function calculateOriginalLineTotal(item: PriceableItem): number {
-  return safeQuantity(item?.quantity) * ORIGINAL_UNIT_PRICE;
+  return safeQuantity(item?.quantity) * originalUnitPrice(item ?? {});
 }
 
 /**
@@ -69,12 +85,14 @@ export function calculateOrderTotals(items: readonly PriceableItem[]): OrderTota
     ? items.reduce<number>((total, item) => total + safeQuantity(item?.quantity), 0)
     : 0;
 
-  const subtotal = itemCount * UNIT_PRICE;
-  const bundleUnlocked = itemCount >= BUNDLE_QUANTITY;
+  const safeItems = Array.isArray(items) ? items : [];
+  const teeCount = safeItems.reduce<number>((total, item) => total + (item?.productId === FRAME_PRODUCT_ID ? 0 : safeQuantity(item?.quantity)), 0);
+  const subtotal = safeItems.reduce((total, item) => total + calculateLineTotal(item), 0);
+  const bundleUnlocked = teeCount >= BUNDLE_QUANTITY;
   const bundleDiscount = bundleUnlocked ? BUNDLE_DISCOUNT : 0;
   const shipping = SHIPPING_FEE;
   const total = Math.max(0, subtotal - bundleDiscount + shipping);
-  const bundleRemaining = Math.max(0, BUNDLE_QUANTITY - itemCount);
+  const bundleRemaining = Math.max(0, BUNDLE_QUANTITY - teeCount);
 
   return {
     itemCount,
@@ -84,14 +102,15 @@ export function calculateOrderTotals(items: readonly PriceableItem[]): OrderTota
     total,
     bundleRemaining,
     bundleUnlocked,
-    bundleProgress: Math.min(1, itemCount / BUNDLE_QUANTITY),
-    savings: itemCount * (ORIGINAL_UNIT_PRICE - UNIT_PRICE) + bundleDiscount,
+    bundleProgress: Math.min(1, teeCount / BUNDLE_QUANTITY),
+    teeCount,
+    savings: safeItems.reduce((total, item) => total + calculateOriginalLineTotal(item) - calculateLineTotal(item), 0) + bundleDiscount,
   };
 }
 
 /** Human copy for the bundle reward, shared by every surface. */
 export function bundleMessage(totals: OrderTotals) {
-  if (totals.itemCount === 0) {
+  if (totals.teeCount === 0) {
     return `Add ${BUNDLE_QUANTITY} tees and unlock ₹${BUNDLE_DISCOUNT} off.`;
   }
   if (totals.bundleUnlocked) {

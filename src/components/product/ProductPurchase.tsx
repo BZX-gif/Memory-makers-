@@ -9,6 +9,7 @@ import { getAvailabilityLabel, getMaxQuantity, getSizeOptions, getStockScarcity,
 import { BUNDLE_DISCOUNT, BUNDLE_QUANTITY, ORIGINAL_UNIT_PRICE, SHIPPING_LABEL, UNIT_PRICE } from "@/lib/pricing";
 import { useCart } from "@/context/CartContext";
 import type { Product, ProductColor } from "@/types";
+import { FRAME_PRODUCT_ID, FRAME_SIZE_PRICES } from "@/data/frame-pricing";
 
 interface ProductPurchaseProps {
   product: Product;
@@ -56,9 +57,9 @@ export function ProductPurchase({
       </h1>
 
       <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-2">
-        <span className="text-2xl font-bold tabular-nums tracking-[-0.03em] sm:text-3xl">{formatINR(UNIT_PRICE)}</span>
-        <span className="text-base text-muted line-through sm:text-lg">{formatINR(ORIGINAL_UNIT_PRICE)}</span>
-        <span className="border border-ink/25 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em]">50% off</span>
+        <span className="text-2xl font-bold tabular-nums tracking-[-0.03em] sm:text-3xl">{product.id === FRAME_PRODUCT_ID ? `${size ? "" : "From "}${formatINR(FRAME_SIZE_PRICES[size] ?? product.price ?? 0)}` : formatINR(UNIT_PRICE)}</span>
+        {product.id !== FRAME_PRODUCT_ID && <><span className="text-base text-muted line-through sm:text-lg">{formatINR(ORIGINAL_UNIT_PRICE)}</span>
+        <span className="border border-ink/25 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em]">50% off</span></>}
       </p>
       <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-muted">
         <span className="inline-flex items-center gap-1.5"><Truck size={13} strokeWidth={1.5} aria-hidden="true" /> Shipping {SHIPPING_LABEL}</span>
@@ -88,7 +89,7 @@ export function ProductPurchase({
                 {size && <span className="text-[10px] font-normal normal-case tracking-normal text-muted">Selected: {size}</span>}
               </span>
             </legend>
-            <div className="mt-4 grid grid-cols-5 gap-2">
+            <div className={`mt-4 grid gap-2 ${product.id === FRAME_PRODUCT_ID ? "grid-cols-1" : "grid-cols-5"}`}>
               {sizeOptions.map((option) => (
                 <button
                   key={option}
@@ -97,7 +98,7 @@ export function ProductPurchase({
                   aria-pressed={size === option}
                   className={`h-12 border text-xs font-medium transition-colors ${size === option ? "border-ink bg-ink text-chalk" : "border-ink/25 hover:border-ink"}`}
                 >
-                  {option}
+                  {option}{product.id === FRAME_PRODUCT_ID && ` · ${formatINR(FRAME_SIZE_PRICES[option])}`}
                 </button>
               ))}
             </div>
@@ -154,7 +155,7 @@ export function ProductPurchase({
         <ul className="mt-6 space-y-2 border-t border-ink/15 pt-5">
           {[
             [ShieldCheck, "No payment on this site — you pay only after the team confirms"],
-            [BadgeCheck, "Real photograph above; scarcity reflects the manual catalogue count"],
+            [BadgeCheck, "Real photograph above; availability is confirmed by the team"],
             [MessageCircle, "Buy Now keeps your saved bag untouched"],
           ].map(([Icon, label]) => {
             const Glyph = Icon as typeof ShieldCheck;
@@ -175,7 +176,7 @@ export function ProductPurchase({
           </details>
           <details className="group border-b border-ink/20 py-5">
             <summary className="flex cursor-pointer list-none items-center justify-between text-[11px] font-semibold uppercase tracking-[0.1em]">Ordering & delivery <span className="text-lg font-light group-open:rotate-45">+</span></summary>
-            <p className="mt-4 text-xs leading-6 text-muted">₹600 per tee with free shipping. Add four or more tees and ₹600 is taken off the order once. No payment is taken here — send your request on WhatsApp and the team confirms delivery details with you.</p>
+            <p className="mt-4 text-xs leading-6 text-muted">Shipping is free. Four or more tees receive ₹600 off once; frames do not count towards the tee offer. No payment is taken here — send your request on WhatsApp and the team confirms delivery details with you.</p>
           </details>
         </div>
       </div>

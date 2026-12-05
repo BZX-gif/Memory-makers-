@@ -7,6 +7,7 @@ import { ORIGINAL_UNIT_PRICE, UNIT_PRICE } from "@/lib/pricing";
 import { productDisplayTitle } from "@/lib/seo";
 import { formatINR } from "@/lib/utils";
 import type { Product } from "@/types";
+import { FRAME_PRODUCT_ID, FRAME_SIZE_PRICES } from "@/data/frame-pricing";
 
 interface StickyBuyBarProps {
   product: Product;
@@ -49,8 +50,8 @@ export function StickyBuyBar({ product, size, soldOut, onAdd, onChooseSize }: St
             <div className="min-w-0">
               <p className="truncate text-[11px] font-semibold uppercase tracking-[0.06em]">{productDisplayTitle(product)}</p>
               <p className="mt-0.5 flex items-baseline gap-2 text-[11px] tabular-nums">
-                <span className="font-bold">{formatINR(UNIT_PRICE)}</span>
-                <span className="text-muted line-through">{formatINR(ORIGINAL_UNIT_PRICE)}</span>
+                <span className="font-bold">{product.id === FRAME_PRODUCT_ID ? `${size ? "" : "From "}${formatINR(FRAME_SIZE_PRICES[size] ?? product.price ?? 0)}` : formatINR(UNIT_PRICE)}</span>
+                {product.id !== FRAME_PRODUCT_ID && <span className="text-muted line-through">{formatINR(ORIGINAL_UNIT_PRICE)}</span>}
                 <span className="text-muted">· free shipping</span>
               </p>
             </div>

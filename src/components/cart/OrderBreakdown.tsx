@@ -22,7 +22,7 @@ export function OrderBreakdown({
       <dl className={cn("space-y-3", labelSize)}>
         <div className="flex items-baseline justify-between gap-4">
           <dt className="text-muted">
-            Subtotal <span className="text-[0.9em] tabular-nums">({totals.itemCount} {totals.itemCount === 1 ? "tee" : "tees"})</span>
+            Subtotal <span className="text-[0.9em] tabular-nums">({totals.itemCount} {totals.itemCount === 1 ? "item" : "items"})</span>
           </dt>
           <dd className={cn("font-medium tabular-nums", valueSize)}>{formatINR(totals.subtotal)}</dd>
         </div>

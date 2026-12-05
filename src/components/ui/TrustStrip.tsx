@@ -16,7 +16,7 @@ const signals = [
   },
   {
     icon: BadgeIndianRupee,
-    label: `${formatINR(UNIT_PRICE)} flat`,
+    label: `${formatINR(UNIT_PRICE)} per tee`,
     detail: `MRP ${formatINR(ORIGINAL_UNIT_PRICE)} shown struck through · ${formatINR(BUNDLE_DISCOUNT)} off at ${BUNDLE_QUANTITY}+ tees`,
   },
   {

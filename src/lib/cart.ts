@@ -1,7 +1,7 @@
 import { products } from "@/data/products";
 import type { CartItem, Product, ProductColor } from "@/types";
 import { clampQuantity } from "@/lib/utils";
-import { ORIGINAL_UNIT_PRICE, UNIT_PRICE } from "@/lib/pricing";
+import { originalUnitPrice, productSizePrice } from "@/lib/pricing";
 import { getMaxQuantity, getProductImage, getSizeOptions, isProductSoldOut } from "@/lib/products";
 
 export const CART_STORAGE_KEY = "memory-makers:cart:v1";
@@ -36,8 +36,8 @@ export function createCartItem(
     slug: product.slug,
     name: product.name,
     // Store policy price, not a value supplied by the browser or the caller.
-    price: UNIT_PRICE,
-    compareAtPrice: ORIGINAL_UNIT_PRICE,
+    price: productSizePrice(product.id, size),
+    compareAtPrice: originalUnitPrice({ productId: product.id, size }),
     maxQuantity,
     image: getProductImage(product, verifiedColor.name),
     size,

@@ -15,7 +15,7 @@ export function BundleProgress({
   className?: string;
   showMessage?: boolean;
 }) {
-  const filled = Math.min(BUNDLE_QUANTITY, totals.itemCount);
+  const filled = Math.min(BUNDLE_QUANTITY, totals.teeCount);
 
   return (
     <div className={cn("w-full", className)}>
@@ -25,7 +25,7 @@ export function BundleProgress({
         aria-valuemin={0}
         aria-valuemax={BUNDLE_QUANTITY}
         aria-valuenow={filled}
-        aria-valuetext={`${totals.itemCount} of ${BUNDLE_QUANTITY} tees`}
+        aria-valuetext={`${totals.teeCount} of ${BUNDLE_QUANTITY} tees`}
       >
         {Array.from({ length: BUNDLE_QUANTITY }, (_, index) => (
           <span

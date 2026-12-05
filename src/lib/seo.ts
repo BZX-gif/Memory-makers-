@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { siteUrl, storeConfig } from "@/config/store";
+import { FRAME_PRODUCT_ID, FRAME_SIZE_PRICES } from "@/data/frame-pricing";
 import { BUNDLE_DISCOUNT, BUNDLE_QUANTITY, ORIGINAL_UNIT_PRICE, SHIPPING_FEE, SHIPPING_LABEL, UNIT_PRICE } from "@/lib/pricing";
 import { getStockScarcity, isProductSoldOut } from "@/lib/products";
 import { formatINR, getDisplayTitle } from "@/lib/utils";
@@ -200,7 +201,15 @@ export function productSchema(product: Product) {
     image: product.images.map((image) => `${siteUrl}${image}`),
     brand: { "@id": `${siteUrl}/#organization` },
     color: product.availableColors.map((color) => color.name).join(", "),
-    offers: {
+    offers: product.id === FRAME_PRODUCT_ID ? {
+      "@type": "AggregateOffer",
+      url: absoluteUrl(`/product/${product.slug}`),
+      priceCurrency: storeConfig.currency,
+      lowPrice: Math.min(...Object.values(FRAME_SIZE_PRICES)),
+      highPrice: Math.max(...Object.values(FRAME_SIZE_PRICES)),
+      offerCount: Object.keys(FRAME_SIZE_PRICES).length,
+      availability: offerAvailability(product),
+    } : {
       "@type": "Offer",
       url: absoluteUrl(`/product/${product.slug}`),
       priceCurrency: storeConfig.currency,
