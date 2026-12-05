@@ -10,6 +10,7 @@ const CONTENT_UPDATED = new Date("2026-11-06T00:00:00.000Z");
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: siteUrl, lastModified: CONTENT_UPDATED, changeFrequency: "weekly", priority: 1 },
+    { url: `${siteUrl}/frames`, lastModified: CONTENT_UPDATED, changeFrequency: "weekly", priority: 0.9 },
     { url: `${siteUrl}/shop`, lastModified: CONTENT_UPDATED, changeFrequency: "weekly", priority: 0.9 },
     { url: `${siteUrl}/collections`, lastModified: CONTENT_UPDATED, changeFrequency: "weekly", priority: 0.85 },
     ...collections.map((collection) => ({

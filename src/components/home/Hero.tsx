@@ -21,26 +21,26 @@ export function Hero() {
       <div className="grid lg:min-h-[calc(100svh-113px)] lg:grid-cols-12">
         <div className="relative flex flex-col justify-between px-5 py-8 sm:px-8 sm:py-10 lg:col-span-7 lg:px-12 lg:py-12">
           <motion.div {...enter(0)} className="flex items-center justify-between border-b border-ink/20 pb-4">
-            <p className="eyebrow">MM / The photographed collection</p>
-            <p className="hidden text-[10px] uppercase tracking-[0.15em] text-muted sm:block">Wear your fandom</p>
+            <p className="eyebrow">MM / Made for your memories</p>
+            <p className="hidden text-[10px] uppercase tracking-[0.15em] text-muted sm:block">Wear it or keep it close</p>
           </motion.div>
 
           <div className="py-10 sm:py-12 lg:py-8">
-            <motion.h1 id="hero-heading" {...enter(0.08)} className="display-title max-w-[1000px]">
-              Wear your<br />
-              <span className="font-serif font-normal italic tracking-[-0.045em]">Memories.</span>
+            <motion.h1 id="hero-heading" {...enter(0.08)} className="max-w-[1000px] text-[clamp(3.25rem,6.7vw,7rem)] font-black uppercase leading-[0.88] tracking-tightest">
+              Make room<br />
+              for <span className="font-serif font-normal italic tracking-[-0.045em]">Memories.</span>
             </motion.h1>
             <motion.p {...enter(0.16)} className="mt-7 max-w-md text-[15px] leading-relaxed text-muted sm:mt-9 sm:text-base">
-              Character graphics. Familiar stories. Find your expression in the photographed collection.
+              The stories you love, the moments you keep. Discover expressive graphic tees and personalised frames made for your memories.
             </motion.p>
           </div>
 
           <motion.div {...enter(0.24)} className="flex flex-col gap-5 sm:flex-row sm:items-center">
             <Link href="/shop" className="button-dark group sm:min-w-56">
-              Explore collection <ArrowRight size={16} strokeWidth={1.5} className="transition-transform group-hover:translate-x-1" />
+              Shop the collection <ArrowRight size={16} strokeWidth={1.5} className="transition-transform group-hover:translate-x-1" />
             </Link>
-            <Link href="/#story" className="text-link self-start sm:self-auto">
-              Our story <ArrowUpRight size={14} strokeWidth={1.5} />
+            <Link href="/frames" className="text-link self-start sm:self-auto">
+              Explore memory frames <ArrowUpRight size={14} strokeWidth={1.5} />
             </Link>
           </motion.div>
 

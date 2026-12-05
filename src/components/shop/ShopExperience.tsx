@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { CatalogueNotice } from "@/components/ui/CatalogueNotice";
 import { filterProducts, type ProductSortOption } from "@/lib/products";
 import { products } from "@/data/products";
+import { FRAME_PRODUCT_ID } from "@/data/frame-pricing";
 import { PRODUCT_CATEGORIES, type ProductCategory } from "@/types";
 
 const shopCategories: readonly ProductCategory[] = [...PRODUCT_CATEGORIES, "Photo Frames"];
@@ -126,22 +127,28 @@ export function ShopExperience() {
         </div>
 
         {visibleProducts.length > 0 ? (
-          <motion.div layout={!reduceMotion} className="grid grid-cols-2 gap-x-3 gap-y-12 sm:gap-x-5 lg:grid-cols-3 xl:grid-cols-4">
-            <AnimatePresence mode="popLayout">
-              {visibleProducts.map((product, index) => (
-                <motion.div
-                  layout={!reduceMotion}
-                  key={product.id}
-                  initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <ProductCard product={product} priority={index < 4} />
+          <div className="space-y-16">
+            {[
+              { title: "Memory frames", subtitle: "Personalised keepsakes", items: visibleProducts.filter((product) => product.id === FRAME_PRODUCT_ID) },
+              { title: "The wearable collection", subtitle: "Graphic tees & more", items: visibleProducts.filter((product) => product.id !== FRAME_PRODUCT_ID) },
+            ].filter((group) => group.items.length > 0).map((group) => (
+              <section key={group.title} aria-label={group.title}>
+                <div className="mb-6 flex items-end justify-between gap-4 border-b border-ink/20 pb-4">
+                  <div><p className="eyebrow mb-2 text-muted">{group.subtitle}</p><h2 className="text-2xl font-semibold uppercase tracking-[-0.04em] sm:text-3xl">{group.title}</h2></div>
+                  <span className="eyebrow text-muted">{group.items.length} {group.items.length === 1 ? "piece" : "pieces"}</span>
+                </div>
+                <motion.div layout={!reduceMotion} className="grid grid-cols-2 gap-x-3 gap-y-12 sm:gap-x-5 lg:grid-cols-3 xl:grid-cols-4">
+                  <AnimatePresence mode="popLayout">
+                    {group.items.map((product, index) => (
+                      <motion.div layout={!reduceMotion} key={product.id} initial={reduceMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8 }} transition={{ duration: 0.3 }}>
+                        <ProductCard product={product} priority={index < 2} />
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
                 </motion.div>
-              ))}
-            </AnimatePresence>
-          </motion.div>
+              </section>
+            ))}
+          </div>
         ) : (
           <div className="flex min-h-[40vh] flex-col items-center justify-center border-y border-ink/15 py-16 text-center">
             <p className="font-serif text-5xl italic">Nothing here—yet.</p>

@@ -35,8 +35,7 @@ export function EditorialBand() {
                 how you might style your own piece.
               </p>
               <p className="text-[13px] leading-relaxed text-chalk/60">
-                These campaign photographs show styling and proportion only. The piece you order is the piece
-                in the catalogue photographs — same print, same colour, shown unchanged on every product page.
+                These campaign photographs show styling and proportion only. The garment you order is shown in the catalogue photographs, with its print and colour visible.
               </p>
             </div>
           </div>

@@ -129,7 +129,7 @@ export function CartDrawer() {
             ) : (
               <>
                 <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
-                  <BundleProgress totals={totals} />
+                  {totals.teeCount > 0 && <BundleProgress totals={totals} />}
                   <ul className="mt-5 divide-y divide-ink/10 border-t border-ink/10">
                     {items.map((item) => (
                       <li key={item.key} className="grid grid-cols-[68px_1fr] gap-4 py-4">

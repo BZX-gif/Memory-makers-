@@ -11,11 +11,10 @@ export function SocialSection() {
           <h2 id="social-heading" className="text-[clamp(3rem,7.5vw,8rem)] font-semibold uppercase leading-[0.85] tracking-tightest">Follow<br /><span className="font-serif font-normal normal-case italic tracking-normal">the collection.</span></h2>
         </div>
         <div className="max-w-sm lg:pb-2">
-          <p className="text-sm leading-7 text-muted">Collection photographs and product updates. The owner’s Instagram profile can be added here when it is confirmed.</p>
+          <p className="text-sm leading-7 text-muted">Follow along for collection photographs, product updates and more moments from Memory Makers.</p>
           <a href={storeConfig.social.instagram} target="_blank" rel="noreferrer" className="button-dark mt-6">
             Follow on Instagram <ArrowUpRight size={15} />
           </a>
-          <p className="mt-3 text-[9px] uppercase tracking-[0.12em] text-muted">Profile URL is a configurable placeholder.</p>
         </div>
       </Reveal>
     </section>

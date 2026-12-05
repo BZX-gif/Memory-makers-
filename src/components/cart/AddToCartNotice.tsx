@@ -70,13 +70,13 @@ export function AddToCartNotice() {
             <h2 className="mt-3 text-xl font-semibold uppercase leading-none tracking-[-0.04em]">
               {totals.bundleUnlocked ? "Reward unlocked." : "Good choice."}
             </h2>
-            <p className="mt-2 text-[11px] leading-relaxed text-muted">{bundleMessage(totals)}</p>
+            {totals.teeCount > 0 ? <p className="mt-2 text-[11px] leading-relaxed text-muted">{bundleMessage(totals)}</p> : <p className="mt-2 text-[11px] leading-relaxed text-muted">Your frame is in the bag. Share your personalisation details on WhatsApp.</p>}
 
-            <BundleProgress totals={totals} className="mt-4" showMessage={false} />
+            {totals.teeCount > 0 && <BundleProgress totals={totals} className="mt-4" showMessage={false} />}
 
             <div className="mt-4 flex items-center justify-between gap-3 border-t border-ink/15 pt-3 text-[10px] uppercase tracking-[0.08em]">
               <span className="text-muted">
-                {totals.teeCount} {totals.teeCount === 1 ? "tee" : "tees"} · {String(Math.min(totals.teeCount, BUNDLE_QUANTITY)).padStart(2, "0")}/{String(BUNDLE_QUANTITY).padStart(2, "0")}
+                {totals.teeCount > 0 ? `${totals.teeCount} ${totals.teeCount === 1 ? "tee" : "tees"} · ${String(Math.min(totals.teeCount, BUNDLE_QUANTITY)).padStart(2, "0")}/${String(BUNDLE_QUANTITY).padStart(2, "0")}` : `${totals.itemCount} ${totals.itemCount === 1 ? "item" : "items"}`}
               </span>
               <span className="text-muted">
                 Subtotal <span className="ml-1 font-semibold tabular-nums text-ink">{formatINR(totals.subtotal)}</span>
@@ -113,7 +113,7 @@ export function AddToCartNotice() {
               </button>
             </div>
 
-            {!totals.bundleUnlocked && (
+            {totals.teeCount > 0 && !totals.bundleUnlocked && (
               <p className="mt-3 text-[9px] uppercase tracking-[0.1em] text-muted">
                 {formatINR(BUNDLE_DISCOUNT)} off automatically at {BUNDLE_QUANTITY} tees
               </p>

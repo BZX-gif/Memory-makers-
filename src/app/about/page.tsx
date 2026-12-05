@@ -13,14 +13,14 @@ export const metadata: Metadata = pageMetadata({
   path: "/about",
   title: "About MEMORY MAKERS — The Studio Behind MM Wearable",
   description:
-    "A small Indian streetwear label printing character graphics on tees, polos and stand-collar styles. What we make, how we price it, and exactly what we will never promise.",
+    "Discover personalised memory frames and graphic tees from MEMORY MAKERS, and learn how ordering works.",
 });
 
 const photographCount = products.reduce((count, product) => count + product.images.length, 0);
 
 const promises = [
   "Real photographs of the actual garments, shown unchanged.",
-  "One fixed price for every piece, with the MRP visible beside it.",
+  "Clear prices: ₹600 per tee and frame prices by size.",
   "Free shipping on every order, with no minimum spend.",
   "A human confirming availability and delivery on WhatsApp before any order is accepted.",
   "Manual stock counts we cap your order to — never an invented warehouse feed.",
@@ -54,22 +54,21 @@ export default function AboutPage() {
       <header className="frame pb-12 pt-12 sm:pb-16 sm:pt-20">
         <p className="eyebrow text-muted">The studio / MM Wearable</p>
         <h1 className="mt-6 max-w-[14ch] text-[clamp(3.2rem,8.5vw,9rem)] font-black uppercase leading-[0.82] tracking-tightest">
-          Art, words, ideas —<br />
-          <span className="font-serif font-normal normal-case italic tracking-normal">made wearable.</span>
+          The stories<br />
+          <span className="font-serif font-normal normal-case italic tracking-normal">we keep.</span>
         </h1>
         <div className="mt-10 grid gap-8 border-t border-ink/20 pt-9 lg:grid-cols-12">
           <p className="text-lg leading-relaxed text-ink sm:text-xl lg:col-span-5">
-            MEMORY MAKERS is a small Indian label that prints the characters, lettering and artwork people
-            already carry in their heads — and puts them on garments worth keeping.
+            MEMORY MAKERS brings together the stories you love to wear and the moments you want to keep close, from character graphics to personalised photo frames.
           </p>
           <div className="space-y-5 text-sm leading-7 text-muted lg:col-span-5 lg:col-start-8">
             <p>
               The collection began with photographs, not mockups: every design on this site is a studio
-              photograph of a real garment. {products.length} designs, {photographCount} photographs, three
-              collar silhouettes — crew necks, fold-down polos and upright stand collars.
+              photograph of a product or example frame. {products.length} designs, {photographCount} photographs, and three
+              garment silhouettes — crew necks, fold-down polos and upright stand collars.
             </p>
             <p>
-              We sell the way we would want to be sold to: one honest price, {priceLine()} Ordering happens in
+              We sell the way we would want to be sold to: clear prices. {priceLine()} Frame prices vary by size. Ordering happens in
               a WhatsApp conversation with a person, not a checkout funnel — because a small label should be
               able to say &ldquo;yes, that piece is available&rdquo; before anyone pays for it.
             </p>
@@ -83,7 +82,7 @@ export default function AboutPage() {
             [String(products.length), "designs in the catalogue"],
             [String(photographCount), "supplied photographs, unchanged"],
             [String(collections.length), "collar silhouettes"],
-            ["₹600", "one price, every piece"],
+            ["₹600", "per tee · frame prices vary"],
           ].map(([value, label]) => (
             <div key={label} className="border-l border-ink/20 pl-5">
               <dt className="sr-only">{label}</dt>

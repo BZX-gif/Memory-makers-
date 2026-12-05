@@ -225,7 +225,7 @@ export function CheckoutView() {
               </li>
             ))}
           </ul>
-          <BundleProgress totals={totals} className="mt-5 border-t border-ink/15 pt-5" />
+          {totals.teeCount > 0 && <BundleProgress totals={totals} className="mt-5 border-t border-ink/15 pt-5" />}
           <OrderBreakdown totals={totals} className="mt-5 border-t border-ink/15 pt-5" />
           <p className="mt-4 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.1em] text-muted">
             Shipping {SHIPPING_LABEL} · Final amount shown above

@@ -7,12 +7,12 @@ const steps = [
   {
     icon: PackageCheck,
     title: "Pick your piece",
-    copy: "Browse the photographed collection, choose a pictured colour and send your requested size. Stock limits shown on each piece are the real catalogue counts.",
+    copy: "Choose a graphic tee or a personalised frame, then select the size you want. Frame details can be shared on WhatsApp.",
   },
   {
     icon: Send,
     title: "Send the request",
-    copy: `Checkout builds a WhatsApp message with your pieces and the exact total — ${formatINR(UNIT_PRICE)} a tee, free shipping, ${formatINR(BUNDLE_DISCOUNT)} off once at ${BUNDLE_QUANTITY}+ tees. You review it and press Send yourself.`,
+    copy: `Checkout builds a WhatsApp message with your chosen pieces and total — ${formatINR(UNIT_PRICE)} a tee, frame prices by size, free shipping, ${formatINR(BUNDLE_DISCOUNT)} off once at ${BUNDLE_QUANTITY}+ tees. You review it and press Send yourself.`,
   },
   {
     icon: MessageCircle,

@@ -27,7 +27,7 @@ export function OrderBreakdown({
           <dd className={cn("font-medium tabular-nums", valueSize)}>{formatINR(totals.subtotal)}</dd>
         </div>
 
-        <div className="flex items-baseline justify-between gap-4">
+        {totals.teeCount > 0 && <div className="flex items-baseline justify-between gap-4">
           <dt className={cn("text-muted", totals.bundleUnlocked && "text-ink")}>
             Bundle discount
             {!totals.bundleUnlocked && (
@@ -39,7 +39,7 @@ export function OrderBreakdown({
           <dd className={cn("font-medium tabular-nums", valueSize, totals.bundleDiscount > 0 ? "text-ink" : "text-muted")}>
             −{formatINR(totals.bundleDiscount)}
           </dd>
-        </div>
+        </div>}
 
         <div className="flex items-baseline justify-between gap-4">
           <dt className="text-muted">Shipping</dt>

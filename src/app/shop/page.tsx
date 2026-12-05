@@ -19,7 +19,7 @@ export async function generateMetadata({ searchParams }: ShopPageProps): Promise
   return pageMetadata({
     path: "/shop",
     title: "Shop the Collection",
-    description: "Explore the MEMORY MAKERS collection: graphic T-shirts, polos and stand-collar styles. Every tee is ₹600 (MRP ₹1,200) with free shipping and ₹600 off at four tees.",
+    description: "Explore the MEMORY MAKERS collection: personalised photo frames, graphic T-shirts, polos and stand-collar styles. Every tee is ₹600 (MRP ₹1,200) with free shipping and ₹600 off at four tees.",
     image: heroProduct.images[0],
     imageAlt: "Graphic T-shirt from the photographed MEMORY MAKERS collection",
     imageWidth: 960,
@@ -47,7 +47,7 @@ export default function ShopPage() {
             <p className="eyebrow text-muted">The catalogue / {products.length} designs / {products.reduce((count, product) => count + product.images.length, 0)} photographs</p>
             <h1 className="mt-5 text-[clamp(4rem,9vw,9rem)] font-black uppercase leading-[0.82] tracking-tightest">All <span className="font-serif font-normal normal-case italic tracking-normal">pieces.</span></h1>
           </div>
-          <p className="max-w-sm text-sm leading-7 text-muted">Character graphics on tees, polos and stand-collar styles, shown in the supplied photographs. Choose a piece and prepare an order request.</p>
+          <p className="max-w-sm text-sm leading-7 text-muted">Discover personalised frames for your favourite moments and character graphics on tees, polos and stand-collar styles. Each collection has its own space below.</p>
         </div>
         <div className="mt-8"><CatalogueNotice /></div>
       </header>
