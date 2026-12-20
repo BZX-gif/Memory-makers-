@@ -72,7 +72,7 @@ body:has(.memory-home) main { animation:none !important; }
 .tag-panel { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:56px; margin:0 56px; border-radius:40px; padding:72px; background:var(--cream); color:var(--ink); }
 .tag-copy { flex:1 1 400px; max-width:600px; }
 .tag-eyebrow { margin:0 0 20px; color:#B2300F; font-size:14px; font-weight:700; letter-spacing:.12em; }
-.tag-copy h2 { max-width:550px; margin:0 0 20px; font-size:64px; line-height:.98; }
+.tag-copy h2 { max-width:550px; margin:0 0 20px; color:var(--ink)!important; font-size:64px; line-height:.98; }
 .tag-copy>p:last-child { max-width:560px; margin:0; font-size:18px; line-height:1.55; }
 .phone { flex:0 0 270px; width:270px; min-height:430px; transform:rotate(4deg); border:8px solid var(--ink); border-radius:40px; padding:14px; background:var(--ink); box-shadow:16px 16px 0 var(--vermillion); }
 .phone-screen { min-height:386px; border-radius:28px; padding:22px 18px; background:var(--panel); color:var(--cream); }
