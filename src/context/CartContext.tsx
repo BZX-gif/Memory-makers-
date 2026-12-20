@@ -19,10 +19,12 @@ import {
   readStoredBuyNow,
   remainingStockForProduct,
   readStoredCart,
+  createCustomMemoryCartItem,
+  CUSTOM_MEMORY_PRODUCT_ID,
 } from "@/lib/cart";
 import { calculateOrderTotals, type OrderTotals } from "@/lib/pricing";
 import { clampQuantity } from "@/lib/utils";
-import type { CartItem, Product, ProductColor } from "@/types";
+import type { CartItem, CustomMemoryDesign, Product, ProductColor } from "@/types";
 
 export interface AddNotice {
   id: number;
@@ -39,6 +41,7 @@ interface CartContextValue {
   hydrated: boolean;
   buyNowItem: CartItem | null;
   addItem: (product: Product, size: string, color: ProductColor, quantity?: number) => boolean;
+  addCustomMemory: (design: CustomMemoryDesign, color: ProductColor, size: string) => boolean;
   removeItem: (key: string) => void;
   updateQuantity: (key: string, quantity: number) => void;
   clearCart: () => void;
@@ -118,6 +121,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [items],
   );
 
+  const addCustomMemory = useCallback((design: CustomMemoryDesign, color: ProductColor, size: string) => {
+    const item = createCustomMemoryCartItem(design, color, size);
+    if (!item) return false;
+    const available = remainingStockForProduct(items, CUSTOM_MEMORY_PRODUCT_ID, item.maxQuantity);
+    if (available <= 0) return false;
+    dispatch({ type: "add", item: { ...item, quantity: clampQuantity(item.quantity, available) } });
+    noticeId.current += 1;
+    setAddNotice({ id: noticeId.current, productName: item.name, quantity: 1 });
+    return true;
+  }, [items]);
+
   const openDrawer = useCallback(() => {
     setAddNotice(null);
     setDrawerOpen(true);
@@ -144,6 +158,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       hydrated,
       buyNowItem,
       addItem,
+      addCustomMemory,
       removeItem: (key) => dispatch({ type: "remove", key }),
       updateQuantity: (key, quantity) => dispatch({ type: "update", key, quantity }),
       clearCart: () => {
@@ -158,7 +173,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       addNotice,
       dismissAddNotice,
     }),
-    [items, hydrated, buyNowItem, addItem, startBuyNow, drawerOpen, openDrawer, closeDrawer, addNotice, dismissAddNotice],
+    [items, hydrated, buyNowItem, addItem, addCustomMemory, startBuyNow, drawerOpen, openDrawer, closeDrawer, addNotice, dismissAddNotice],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

@@ -9,6 +9,7 @@ import { QuantityControl } from "@/components/ui/QuantityControl";
 import { useCart } from "@/context/CartContext";
 import { getDisplayTitle } from "@/lib/seo";
 import { calculateLineTotal, SHIPPING_LABEL } from "@/lib/pricing";
+import { CUSTOM_MEMORY_PRODUCT_ID } from "@/lib/cart";
 import { formatINR } from "@/lib/utils";
 
 export function CartView() {
@@ -59,18 +60,19 @@ export function CartView() {
           <ul className="mt-6 border-t border-ink/15">
             {items.map((item) => (
               <li key={item.key} className="grid grid-cols-[92px_1fr] gap-4 border-b border-ink/15 py-6 sm:grid-cols-[140px_1fr] sm:gap-6 sm:py-7">
-                <Link href={`/product/${item.slug}`} className="relative aspect-[3/4] self-start overflow-hidden bg-stone">
+                <Link href={item.productId === CUSTOM_MEMORY_PRODUCT_ID ? "/#make-your-memory" : `/product/${item.slug}`} className="relative aspect-[3/4] self-start overflow-hidden bg-stone">
                   <Image src={item.image} alt={getDisplayTitle(item.name)} fill sizes="(max-width: 640px) 92px, 140px" className="object-contain" />
                 </Link>
                 <div className="flex min-w-0 flex-col justify-between gap-4">
                   <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:gap-3">
                     <div className="min-w-0">
-                      <Link href={`/product/${item.slug}`} className="text-[13px] font-semibold uppercase leading-snug tracking-[-0.02em] hover:underline sm:text-lg">{getDisplayTitle(item.name)}</Link>
+                      <Link href={item.productId === CUSTOM_MEMORY_PRODUCT_ID ? "/#make-your-memory" : `/product/${item.slug}`} className="text-[13px] font-semibold uppercase leading-snug tracking-[-0.02em] hover:underline sm:text-lg">{getDisplayTitle(item.name)}</Link>
                       <dl className="mt-2.5 space-y-1.5 text-[10px] uppercase tracking-[0.08em] text-muted sm:text-[11px]">
                         <div className="flex gap-2"><dt>Size:</dt><dd className="text-ink">{item.size}</dd></div>
                         <div className="flex items-center gap-2"><dt>Colour:</dt><dd className="flex items-center gap-1.5 text-ink"><span className="h-2.5 w-2.5 rounded-full border border-ink/20" style={{ backgroundColor: item.color.hex }} />{item.color.name}</dd></div>
                         <div className="flex flex-wrap items-center gap-2"><dt>Unit price:</dt><dd className="tabular-nums text-ink">{formatINR(item.price)} {item.compareAtPrice > item.price && <span className="ml-1 text-muted line-through">{formatINR(item.compareAtPrice)}</span>}</dd></div>
                       </dl>
+                      {item.customization && <p className="mt-2 max-w-sm text-[10px] leading-relaxed text-muted">Your print: “{item.customization.text}” · {item.customization.year} · {item.customization.tagNumber}</p>}
                     </div>
                     <p className="shrink-0 text-sm font-semibold tabular-nums sm:text-base">{formatINR(calculateLineTotal(item))}</p>
                   </div>
