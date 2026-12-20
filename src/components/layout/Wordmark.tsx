@@ -9,7 +9,7 @@ export function Wordmark({ className, inverted = false }: { className?: string; 
     >
       <span
         className={cn(
-          "text-[20px] font-black uppercase tracking-[-0.075em] transition-opacity group-hover:opacity-65",
+          "font-serif text-[24px] font-normal uppercase tracking-[-0.045em] transition-opacity group-hover:opacity-65",
           inverted && "text-chalk",
         )}
       >
@@ -17,7 +17,7 @@ export function Wordmark({ className, inverted = false }: { className?: string; 
       </span>
       <span
         className={cn(
-          "mt-[3px] self-end text-[9px] font-medium uppercase tracking-[0.42em]",
+          "mt-[3px] self-end text-[8px] font-medium uppercase tracking-[0.42em]",
           inverted ? "text-chalk" : "text-ink",
         )}
       >
