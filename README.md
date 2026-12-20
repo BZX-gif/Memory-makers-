@@ -305,6 +305,6 @@ Run `npm test && npm run typecheck && npm run build` before every deployment.
 
 ## Phase 2 — homepage motion and Memory Wall
 
-Phase 2 implementation is being delivered in the requested sequence. Current work and boundaries are documented in **[docs/PHASE_2_IMPLEMENTATION.md](docs/PHASE_2_IMPLEMENTATION.md)**, including per-step before/after notes, the setup instructions, required owner assets, and quality checks not yet measured. Steps 1–6 are implemented on the active branch; Steps 7–9 remain in scope and are not complete.
+Phase 2 implementation is being delivered in the requested sequence. Current work and boundaries are documented in **[docs/PHASE_2_IMPLEMENTATION.md](docs/PHASE_2_IMPLEMENTATION.md)**, including per-step before/after notes, the setup instructions, required owner assets, and quality checks not yet measured. Steps 1–7 are implemented on the active branch; Steps 8–9 remain in scope and are not complete.
 
 For optional live Memory Wall setup, copy the Supabase keys in `.env.example` into the deployment's server environment (never expose the service-role key to the browser) and apply `supabase/migrations/202612200001_memory_tag_and_wall.sql`. Without configuration, the Wall stays in placeholder/demo mode. New submissions require manual review in Supabase; an admin moderation UI is not included.

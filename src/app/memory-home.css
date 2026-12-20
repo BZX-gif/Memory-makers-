@@ -464,3 +464,10 @@ body:has(.memory-home) main { animation:none !important; }
   .maker-actions button { padding-inline:12px; }
 }
 @media(prefers-reduced-motion:reduce) { .maker-actions button { transition:none; } }
+
+/* Step 7 — all sound is off until the visitor explicitly enables it. */
+.memory-sound-toggle { display:inline-flex; min-height:44px; align-items:center; justify-content:center; gap:7px; border:1px solid #F3EBDD66; border-radius:999px; padding:8px 13px; background:transparent; color:var(--cream); font:600 10px/1 'Space Grotesk',sans-serif; letter-spacing:.04em; white-space:nowrap; }
+.memory-sound-toggle:hover { border-color:var(--lime); color:var(--lime); }
+.memory-sound-toggle:focus-visible { outline:3px solid var(--lime); outline-offset:3px; }
+@media(max-width:620px) { .memory-sound-toggle { min-height:40px; padding:7px 10px; } }
+@media(prefers-reduced-motion:reduce) { .memory-sound-toggle { transition:none; } }

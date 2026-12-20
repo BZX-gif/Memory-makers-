@@ -79,7 +79,7 @@ export function ChapterCard({ chapter, product }: { chapter: Chapter; product: P
   };
 
   return <>
-    <motion.button type="button" layoutId={transitionId} className="chapter-card" style={{ backgroundColor: chapter.bg, color: "#14110F" }} onClick={choose} onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)} aria-label={`${chapter.title}: ${chapter.description}. Open ${getDisplayTitle(product.name)}`}>
+    <motion.button type="button" layoutId={transitionId} className="chapter-card" data-mm-sound="tap" style={{ backgroundColor: chapter.bg, color: "#14110F" }} onClick={choose} onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)} aria-label={`${chapter.title}: ${chapter.description}. Open ${getDisplayTitle(product.name)}`}>
       <span className="chapter-number">{chapter.number}</span>
       <span className="chapter-visual" aria-hidden="true" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd}>
         <TeeIllustration fill={chapter.fill} className="chapter-tee chapter-tee-fallback" />
@@ -102,7 +102,7 @@ export function ChapterCard({ chapter, product }: { chapter: Chapter; product: P
             {product.availableSizes.length === 0 && <p className="chapter-size-note">Size is a request; we will confirm fit with you.</p>}
             <div className="chapter-option-heading"><span>Color · {color?.name}</span></div>
             <div className="chapter-color-options" role="group" aria-label="Choose a pictured color">{product.availableColors.map((option) => <button type="button" key={option.name} style={{ backgroundColor: option.hex }} aria-label={option.name} aria-pressed={color?.name === option.name} onClick={() => { setColor(option); setImageIndex(Math.max(0, product.images.indexOf(option.image ?? ""))); }} />)}</div>
-            <button className="chapter-add-button" type="button" onClick={addToBag}>{added ? "Added · open bag" : "Add to bag"}</button>
+            <button className="chapter-add-button" data-mm-sound="success" type="button" onClick={addToBag}>{added ? "Added · open bag" : "Add to bag"}</button>
             <p className="chapter-tag-explainer"><b>Your Memory Tag</b><br />A stitched label made to keep the dates, places and people that travel with this piece.</p>
           </div>
         </motion.section>

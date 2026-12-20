@@ -12,7 +12,7 @@ This is a per-step implementation and handoff note for the Phase 2 storefront up
 | 4 — Chapter product previews | Static chapter illustrations. | Rotatable product cards and accessible product-detail/size-guide dialogs; 3D previews use the placeholder garment model. |
 | 5 — Memory Wall | No community story wall. | Draggable/zoomable wall with 12 explicitly marked placeholders, story dialog and moderation-pending submission flow. Supabase migration and server endpoint support approved reads and pending photo submissions. |
 | 6 — Make your memory | No live custom-design path. | Text/year/color/size customizer, lazy placeholder-tee 3D preview with a 2D alternative, downloadable/native-share 1080×1350 social card, and add-to-existing-cart flow. Cart, checkout and WhatsApp handoff retain the design text, year and tag number. |
-| 7 — Opt-in sound | Not started. | Not implemented yet. |
+| 7 — Opt-in sound | No sound setting or UI feedback sounds. | Keyboard-accessible Sound on/off control, persisted opt-in preference, off by default. Short, low-volume Web Audio tones are synthesized only on tagged UI actions after an explicit enable; no ambient/autoplay audio or audio assets are required. |
 | 8 — Commerce, tag ownership/story/transfer backend | Existing local/WhatsApp/manual commerce only. | The prior Memory Tag/Wall migration provides initial owner, tag, story and wall tables. Payment-provider commerce, tag claim/story/transfer user flows, and production integration are not implemented. |
 | 9 — 404, OG images, newsletter double opt-in | Existing site surfaces. | Not completed as a Phase 2 step. Existing 404/metadata assets remain; no newsletter provider or double opt-in flow is connected. |
 
@@ -45,7 +45,7 @@ The storefront's normal purchase path continues to use the configured WhatsApp h
 - Newsletter/email provider, consent copy, unsubscribe and double-opt-in implementation before Step 9.
 - Confirmed product sizes, customizer price, drop dates and official brand assets; replace every `[YOUR ...]` placeholder only with owner-approved values.
 
-## Verification snapshot for Step 6
+## Verification snapshot for Steps 6–7
 
 - `npm run typecheck` — passed.
 - `npm test` — 165 tests across 15 files passed.

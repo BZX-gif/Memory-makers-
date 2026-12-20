@@ -77,7 +77,7 @@ export function MemoryMaker() {
         <label className="maker-year-label" htmlFor="maker-year">The year <input id="maker-year" type="number" min="1900" max="2100" value={year} onChange={(event)=>setYear(Math.min(2100,Math.max(1900,Number(event.currentTarget.value)||2024)))} /></label>
         <div className="maker-tag-id"><span>YOUR MEMORY TAG</span><b>{tagNumber}</b></div>
         {message&&<p className="maker-status" role="status">{message}</p>}
-        <div className="maker-actions"><button type="button" className="maker-share" onClick={exportCard} disabled={busy}>{busy?"Making your card…":"Share"}</button><button type="button" className="maker-real" onClick={addToBag}>Make it real</button></div>
+        <div className="maker-actions"><button type="button" className="maker-share" data-mm-sound="memory" onClick={exportCard} disabled={busy}>{busy?"Making your card…":"Share"}</button><button type="button" className="maker-real" data-mm-sound="success" onClick={addToBag}>Make it real</button></div>
         <p className="maker-price-note">Your design is a custom tee. We’ll confirm the final details with you.</p>
       </div>
       <div className="memory-maker-preview" aria-label={`T-shirt preview, ${garmentColor.name}, memory ${text||"not yet entered"}, year ${year}`}>

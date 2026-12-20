@@ -5,6 +5,7 @@ import { PinnedTagScene } from "@/components/home/PinnedTagScene";
 import { ChapterCard } from "@/components/home/ChapterCard";
 import { MemoryWall } from "@/components/home/MemoryWall";
 import { MemoryMaker } from "@/components/home/MemoryMaker";
+import { MemorySound } from "@/components/home/MemorySound";
 import { products } from "@/data/products";
 
 const chapters = [
@@ -29,7 +30,7 @@ function Marquee() {
 export default function HomePage() {
   return <div className="memory-home">
     <MotionFoundation />
-    <header className="memory-nav"><Link className="memory-wordmark" href="/" aria-label="Memory Makers home">memory<span>/</span>makers</Link><nav aria-label="Main navigation"><a href="#collections">Collections</a><a href="#tag">The Memory Tag</a><a href="#film">Stories</a><Link className="bag-link" href="/cart">Bag (0)</Link></nav></header>
+    <header className="memory-nav"><Link className="memory-wordmark" href="/" aria-label="Memory Makers home">memory<span>/</span>makers</Link><nav aria-label="Main navigation"><a href="#collections">Collections</a><a href="#tag">The Memory Tag</a><a href="#film">Stories</a><Link className="bag-link" href="/cart">Bag (0)</Link><MemorySound /></nav></header>
     <div className="memory-content">
       <section className="memory-hero" aria-labelledby="hero-title"><div className="hero-grid" aria-hidden="true" />
         <h1 id="hero-title"><span>MEMORY</span><b>MAKERS</b></h1>
