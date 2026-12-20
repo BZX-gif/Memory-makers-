@@ -11,6 +11,15 @@ export default {
         stone: "#d8d4ca",
         muted: "#696760",
         cobalt: "#2447d8",
+        /* Premium stage palette — champagne gold on obsidian with ivory type. */
+        gold: {
+          DEFAULT: "#c9a05a",
+          light: "#e7c88a",
+          deep: "#9a7738",
+        },
+        obsidian: "#0b0b0d",
+        ivory: "#f4efe6",
+        warm: "#a39a8b",
       },
       fontFamily: {
         sans: ["Archivo Variable", "Arial", "sans-serif"],

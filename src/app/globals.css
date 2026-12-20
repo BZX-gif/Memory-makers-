@@ -88,6 +88,45 @@ img {
     @apply rounded-3xl border border-ink/10 bg-chalk shadow-soft;
   }
 
+  /* Champagne-gold call to action for the dark stage surfaces. */
+  .button-gold {
+    display: inline-flex;
+    min-height: 3rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(231, 200, 138, 0.45);
+    background-image: linear-gradient(92deg, #eed6a4 0%, #e7c88a 38%, #c2954f 100%);
+    color: #17140d;
+    padding: 0.75rem 1.75rem;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    box-shadow: 0 14px 38px -14px rgba(201, 160, 90, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+  }
+
+  .button-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 22px 50px -16px rgba(201, 160, 90, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  }
+
+  .button-gold:active {
+    transform: scale(0.985);
+  }
+
+  .button-gold:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+
+  .button-gold:disabled:hover {
+    transform: none;
+    box-shadow: 0 14px 38px -14px rgba(201, 160, 90, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
   .text-link {
     @apply inline-flex items-center gap-3 border-b border-current pb-1 text-[11px] font-semibold uppercase tracking-[0.15em] transition-opacity hover:opacity-55;
   }
