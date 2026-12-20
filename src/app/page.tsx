@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { MotionFoundation } from "@/components/home/MotionFoundation";
-import { TeeIllustration } from "@/components/home/TeeIllustration";
 import { InteractiveHeroTee } from "@/components/home/InteractiveHeroTee";
 import { PinnedTagScene } from "@/components/home/PinnedTagScene";
+import { ChapterCard } from "@/components/home/ChapterCard";
+import { products } from "@/data/products";
 
 const chapters = [
-  { number: "CHAPTER 1", title: "First Days", description: "Tees and hoodies for beginnings.", fill: "#14110F", bg: "#D9F24A", rotate: "-1deg" },
-  { number: "CHAPTER 2", title: "Together", description: "Matching sets for friends and families.", fill: "#F3EBDD", bg: "#FF5A36", rotate: "2deg" },
-  { number: "CHAPTER 3", title: "Heirloom", description: "Outerwear built to be handed down.", fill: "#8A7CFF", bg: "#F3EBDD", rotate: "5deg" },
+  { number: "CHAPTER 1", title: "First Days", description: "Tees and hoodies for beginnings.", fill: "#14110F", bg: "#D9F24A", rotate: "-1deg", category: "Graphic Tees" as const },
+  { number: "CHAPTER 2", title: "Together", description: "Matching sets for friends and families.", fill: "#F3EBDD", bg: "#FF5A36", rotate: "2deg", category: "Graphic Polos" as const },
+  { number: "CHAPTER 3", title: "Heirloom", description: "Outerwear built to be handed down.", fill: "#8A7CFF", bg: "#F3EBDD", rotate: "5deg", category: "Stand-Collar Tees" as const },
 ];
 
 function Polaroid({ year, caption, color, side }: { year: string; caption: string; color: string; side: "left" | "right" }) {
@@ -42,7 +43,7 @@ export default function HomePage() {
           {[{ year: "1998", caption: "First jacket", bg: "#D9F24A" }, { year: "2012", caption: "First day of school", bg: "#FF5A36" }, { year: "2024", caption: "The night we won", bg: "#F3EBDD" }, { year: "2051", caption: "Passed to her", bg: "#8A7CFF" }].map((frame) => <article className="film-frame" style={{ backgroundColor: frame.bg }} key={frame.year}><span>{frame.year}</span><p>{frame.caption}</p></article>)}
         </div><div className="sprockets" aria-hidden="true" /></div>
       </section>
-      <section className="collections-section" id="collections"><div className="collections-head"><h2>Three chapters</h2><p>Each collection is a chapter of a life.<br />[YOUR DROP DATES]</p></div><div className="chapter-grid">{chapters.map((chapter) => <article className="chapter-card" key={chapter.number} style={{ backgroundColor: chapter.bg }}><p className="chapter-number">{chapter.number}</p><TeeIllustration fill={chapter.fill} className="chapter-tee" /><div className="chapter-copy"><h3>{chapter.title}</h3><p>{chapter.description}</p><span>[YOUR PRICE]</span></div></article>)}</div></section>
+      <section className="collections-section" id="collections"><div className="collections-head"><h2>Three chapters</h2><p>Each collection is a chapter of a life.<br />[YOUR DROP DATES]</p></div><div className="chapter-grid">{chapters.map((chapter) => { const product = products.find((item) => item.category === chapter.category); return product ? <ChapterCard key={chapter.number} chapter={chapter} product={product} /> : null; })}</div></section>
       <PinnedTagScene />
       <section className="tag-panel" id="tag"><div className="tag-copy"><p className="tag-eyebrow">THE MEMORY TAG</p><h2>A label that holds a lifetime.</h2><p>Tap your phone to the tag. Add a photo, a voice note, a date. Pass the garment on and the next owner inherits the whole story.</p></div><div className="phone" aria-label="A preview of a Memory Tag story"><div className="phone-screen"><p className="phone-title">No. 0001 · the green jacket</p><div className="phone-photo"><span>1998</span></div><p className="phone-story">Dad wore it to my first day. [YOUR STORY]</p><div className="progress-track"><span /></div><p className="voice-note">Voice note · 0:42</p></div></div></section>
       <section className="closing-cta"><h2>What will you <span>make</span><br className="desktop-break" /> them remember?</h2><a href="#collections" className="pill-button cream-button">Start your story</a></section>

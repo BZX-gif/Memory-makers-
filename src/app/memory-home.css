@@ -288,3 +288,63 @@ body:has(.memory-home) main { animation:none !important; }
   .journey-phone { opacity:1!important; transform:none!important; }
   .journey-cue { display:none; }
 }
+
+/* Chapter cards keep their illustrated fallback while lazily loading the rotatable 3D model. */
+.chapter-card { position:relative; width:100%; min-height:520px; appearance:none; text-align:left; font:inherit; cursor:pointer; transition:transform .3s ease,box-shadow .3s ease; }
+.chapter-card:hover,.chapter-card:focus-visible { transform:translateY(-5px); box-shadow:0 18px 42px #0002; }
+.chapter-card:focus-visible { outline:3px solid var(--ink); outline-offset:5px; }
+.chapter-visual { position:relative; display:block; width:100%; height:275px; touch-action:none; }
+.chapter-tee-fallback { width:78%; height:100%; margin:auto; object-fit:contain; transition:opacity .3s ease; }
+.chapter-tee-3d { position:absolute!important; inset:0; width:100%!important; height:100%!important; pointer-events:none; }
+.chapter-card:hover .chapter-tee-fallback { opacity:.28; }
+.chapter-copy { margin-top:auto; }
+.chapter-title { display:block; margin:0 0 8px; font:900 46px/1 'Fraunces',Georgia,serif; letter-spacing:-.035em; }
+.chapter-description { display:block; margin:0 0 12px; font:400 16px/1.4 'Space Grotesk',sans-serif; }
+.chapter-price-placeholder { display:block; font:700 14px/1 'Space Grotesk',sans-serif; }
+.chapter-open-hint { display:block; max-height:0; overflow:hidden; margin-top:0; opacity:0; font:700 10px/1 'Space Grotesk',sans-serif; letter-spacing:.13em; transition:max-height .22s ease,opacity .22s ease,margin .22s ease; }
+.chapter-card:hover .chapter-open-hint,.chapter-card:focus-visible .chapter-open-hint { max-height:16px; margin-top:14px; opacity:.7; }
+.chapter-modal-backdrop,.size-guide-backdrop { position:fixed; inset:0; z-index:180; display:grid; place-items:center; padding:20px; background:#14110Fee; backdrop-filter:blur(8px); }
+.chapter-modal { position:relative; display:grid; grid-template-columns:1.1fr .9fr; gap:38px; width:min(1120px,96vw); max-height:92svh; overflow:auto; border-radius:26px; padding:30px; background:var(--cream); color:var(--ink); box-shadow:0 30px 100px #0008; }
+.chapter-modal-close { position:absolute; top:14px; right:14px; z-index:10; display:grid; width:44px; height:44px; place-items:center; border:1px solid #14110F55; border-radius:50%; background:var(--cream); color:var(--ink); font:400 29px/1 'Space Grotesk',sans-serif; }
+.chapter-product-image { position:relative; min-height:540px; overflow:hidden; background:#e5dfd3; touch-action:none; }
+.chapter-product-image>img { padding:30px; }
+.chapter-product-tee-3d { position:absolute!important; inset:8% 0 16%; width:100%!important; height:76%!important; pointer-events:none; }
+.chapter-gallery-thumbs { position:absolute; bottom:14px; left:14px; z-index:2; display:flex; gap:8px; }
+.chapter-gallery-thumbs button { position:relative; width:56px; height:68px; border:1px solid #14110F66; background:var(--cream); }
+.chapter-gallery-thumbs button[aria-pressed=true] { outline:2px solid var(--vermillion); }
+.chapter-product-info { align-self:center; padding:40px 18px 25px 0; }
+.chapter-product-info>.chapter-number { margin:0 0 15px; font-size:10px; }
+.chapter-product-info h2,.size-guide-drawer h2 { margin:0 0 14px; color:var(--ink)!important; font:900 clamp(36px,4vw,58px)/.94 'Fraunces',Georgia,serif; letter-spacing:-.04em; text-transform:none; }
+.chapter-product-price { margin:0 0 14px; font:700 22px/1 'Space Grotesk',sans-serif; }
+.chapter-product-description { margin:0 0 24px; color:#5A5147; font-size:13px; line-height:1.55; }
+.chapter-option-heading { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-top:18px; font:700 11px/1 'Space Grotesk',sans-serif; }
+.chapter-option-heading button,.size-guide-drawer a { color:#6B2D1E; font:700 10px/1 'Space Grotesk',sans-serif; text-decoration:underline; text-underline-offset:4px; }
+.chapter-size-options { display:flex; gap:8px; margin-top:12px; }
+.chapter-size-options button { min-width:42px; min-height:42px; border:1px solid #14110F55; background:transparent; color:var(--ink); font:600 12px 'Space Grotesk',sans-serif; }
+.chapter-size-options button[aria-pressed=true] { background:var(--ink); color:var(--cream); }
+.chapter-size-note { margin:9px 0 0; color:#5A5147; font-size:10px; }
+.chapter-color-options { display:flex; gap:9px; margin-top:12px; }
+.chapter-color-options button { width:32px; height:32px; border:2px solid var(--cream); border-radius:50%; outline:1px solid #14110F66; }
+.chapter-color-options button[aria-pressed=true] { outline:3px solid var(--vermillion); }
+.chapter-add-button { display:block; width:100%; min-height:48px; margin-top:24px; border:0; border-radius:999px; background:var(--vermillion); color:var(--ink); font:700 14px 'Space Grotesk',sans-serif; }
+.chapter-tag-explainer { margin:20px 0 0; border-top:1px solid #14110F35; padding-top:15px; color:#5A5147; font-size:11px; line-height:1.5; }
+.chapter-tag-explainer b { color:var(--ink); }
+.size-guide-backdrop { z-index:190; place-items:stretch end; padding:0; background:#14110F88; }
+.size-guide-drawer { position:relative; width:min(420px,94vw); height:100%; overflow:auto; padding:100px 38px 38px; background:var(--cream); color:var(--ink); }
+.size-guide-drawer>.chapter-number { margin:0 0 14px; color:#6B2D1E; font-size:10px; letter-spacing:.14em; }
+.size-guide-drawer>p:not(.chapter-number) { color:#5A5147; font-size:14px; line-height:1.65; }
+@media(max-width:760px) {
+  .chapter-card { min-height:465px; }
+  .chapter-visual { height:235px; }
+  .chapter-title { font-size:40px; }
+  .chapter-modal-backdrop { padding:8px; }
+  .chapter-modal { grid-template-columns:1fr; gap:14px; width:100%; max-height:96svh; border-radius:20px; padding:12px; }
+  .chapter-product-image { min-height:40vh; height:40vh; }
+  .chapter-product-info { padding:14px 12px 24px; }
+  .chapter-product-info h2 { font-size:40px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .chapter-card:hover,.chapter-card:focus-visible { transform:none; }
+  .chapter-tee-fallback { opacity:.3; }
+  .chapter-open-hint { max-height:16px; margin-top:14px; opacity:.7; }
+}

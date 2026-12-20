@@ -7,6 +7,7 @@ import { Color, Group, MeshStandardMaterial, Vector3 } from "three";
 import type { MutableRefObject } from "react";
 
 const MODEL = "/models/placeholder-memory-tee.glb";
+useGLTF.setDecoderPath("/draco/gltf/");
 const start = new Vector3(0, .04, 4.8);
 const close = new Vector3(.44, .06, 1.25);
 const ink = new Color("#F3EBDD");
