@@ -14,7 +14,7 @@ This is a per-step implementation and handoff note for the Phase 2 storefront up
 | 6 — Make your memory | No live custom-design path. | Text/year/color/size customizer, lazy placeholder-tee 3D preview with a 2D alternative, downloadable/native-share 1080×1350 social card, and add-to-existing-cart flow. Cart, checkout and WhatsApp handoff retain the design text, year and tag number. |
 | 7 — Opt-in sound | No sound setting or UI feedback sounds. | Keyboard-accessible Sound on/off control, persisted opt-in preference, off by default. Short, low-volume Web Audio tones are synthesized only on tagged UI actions after an explicit enable; no ambient/autoplay audio or audio assets are required. |
 | 8 — Commerce, tag ownership/story/transfer backend | Existing local/WhatsApp/manual commerce only; no owner-accessible tag journey. | Added a private tag portal with Supabase email-link authentication, one-time tag claim codes, owner-only text/date stories, public/private timeline switch, and single-use seven-day transfer invitations bound to the recipient email. Payment-provider commerce, media/voice stories, and production connection/configuration remain outstanding. |
-| 9 — 404, OG images, newsletter double opt-in | Existing site surfaces. | Not completed as a Phase 2 step. Existing 404/metadata assets remain; no newsletter provider or double opt-in flow is connected. |
+| 9 — 404, OG images, newsletter double opt-in | Existing polished 404 page and generated site/collection OG cards; no email capture. | Existing branded 404 and 1200×630 OG assets/metadata are retained. Added a footer email signup with explicit consent, pending-only address storage, single-use 48-hour confirmation, unsubscribe token, and explicit confirmation/unsubscribe pages. A Resend HTTP adapter is implemented but stays unavailable until a verified sender and API key are configured. |
 
 The approved homepage structure, copy and palette remain in place; new sections extend the existing presentation rather than replacing it.
 
@@ -50,6 +50,7 @@ All Supabase variables are optional for local/demo use. Without them, the Wall u
 5. Current owners can create a seven-day email-bound transfer link and share it themselves. No transfer-email delivery provider is connected. Claiming and transfers require a verified Supabase Auth email matching the invite recipient.
 6. Stories currently support text and an optional date; no user photo/voice upload is implemented for the private tag timeline. The public/private setting is owner-controlled; private is the default.
 7. Wall photo submissions remain pending; review/approve them manually in Supabase. There is no moderation UI yet.
+8. To enable newsletter storage, apply `supabase/migrations/202612200003_newsletter_double_opt_in.sql`. Add `RESEND_API_KEY` and `NEWSLETTER_FROM_EMAIL` to server environment settings, verify the sender/domain with Resend, and set `NEXT_PUBLIC_SITE_URL` to the canonical deployed URL. Until all are present, the footer form returns a setup message and sends no email. Pending addresses are not subscribers; confirmation links expire after 48 hours, and the confirmation email also carries an unsubscribe link. Subscriber/suppression records are not automatically purged; set a retention policy before launch. No newsletter campaign sending/scheduling UI is included.
 
 The storefront's normal purchase path continues to use the configured WhatsApp handoff, not a hosted checkout. Product payment, fulfillment, and shipping integrations are not connected. Do not add real payment credentials or service keys to the repository.
 
@@ -60,13 +61,13 @@ The storefront's normal purchase path continues to use the configured WhatsApp h
 - A source/ownership policy for assigning, reserving, printing the one-time claim codes, claiming, transferring and retiring physical Memory Tag IDs.
 - No external sound assets are used; opt-in interface tones are synthesized locally with Web Audio.
 - Commerce/payment/fulfillment credentials and shipping/returns policy before any production checkout claim.
-- Newsletter/email provider, consent copy, unsubscribe and double-opt-in implementation before Step 9.
+- A verified Resend sender/domain and API key, plus owner-approved newsletter consent/privacy copy. The opt-in/unsubscribe code exists, but it must be configured and legally reviewed before email collection is enabled in production.
 - Confirmed product sizes, customizer price, drop dates and official brand assets; replace every `[YOUR ...]` placeholder only with owner-approved values.
 
-## Verification snapshot for Steps 6–8
+## Verification snapshot for Steps 6–9
 
 - `npm run typecheck` — passed.
-- `npm test` — 170 tests across 16 files passed (Step 8 API/auth/database flows still need integration testing against a configured Supabase project).
+- `npm test` — 170 tests across 16 files passed. Supabase tag flows and the newsletter email adapter still need configured-provider end-to-end testing.
 - `npm run build` — passed.
 - `git diff --check` — passed.
 

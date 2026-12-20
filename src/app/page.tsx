@@ -6,6 +6,7 @@ import { ChapterCard } from "@/components/home/ChapterCard";
 import { MemoryWall } from "@/components/home/MemoryWall";
 import { MemoryMaker } from "@/components/home/MemoryMaker";
 import { MemorySound } from "@/components/home/MemorySound";
+import { NewsletterSignup } from "@/components/newsletter/NewsletterSignup";
 import { products } from "@/data/products";
 
 const chapters = [
@@ -53,6 +54,6 @@ export default function HomePage() {
       <MemoryMaker />
       <section className="closing-cta"><h2>What will you <span>make</span><br className="desktop-break" /> them remember?</h2><a href="#collections" className="pill-button cream-button">Start your story</a></section>
     </div>
-    <footer className="memory-footer"><p>Memory Makers. Made to be remembered.</p><p><span>[YOUR INSTAGRAM]</span><span>/</span><span>[YOUR EMAIL]</span></p></footer>
+    <footer className="memory-footer"><NewsletterSignup compact /><p>Memory Makers. Made to be remembered.</p><p><span>[YOUR INSTAGRAM]</span><span>/</span><span>[YOUR EMAIL]</span></p></footer>
   </div>;
 }
