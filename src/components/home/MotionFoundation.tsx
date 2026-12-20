@@ -88,6 +88,9 @@ export function MotionFoundation() {
       }
 
       if (!touch) {
+        const hero = root.querySelector<HTMLElement>(".memory-hero");
+        const shirt = root.querySelector<HTMLElement>(".hero-shirt");
+        const cards = Array.from(root.querySelectorAll<HTMLElement>(".memory-polaroid"));
         const onMove = (event: PointerEvent) => {
           const target = event.target instanceof Element ? event.target : null;
           const photo = Boolean(target?.closest(".memory-polaroid"));
@@ -98,11 +101,29 @@ export function MotionFoundation() {
             cursorRef.current.style.left = `${event.clientX}px`;
             cursorRef.current.style.top = `${event.clientY}px`;
           }
+          if (!hero || !shirt) return;
+          const bounds = hero.getBoundingClientRect();
+          const x = (event.clientX - bounds.left) / bounds.width - .5;
+          const y = (event.clientY - bounds.top) / bounds.height - .5;
+          if (Math.abs(x) <= .5 && Math.abs(y) <= .5) {
+            shirt.style.setProperty("--tilt-x", `${x * 24}deg`);
+            shirt.style.setProperty("--tilt-y", `${-y * 24}deg`);
+            cards.forEach((card, index) => {
+              const depth = index === 0 ? -18 : 28;
+              card.style.setProperty("--parallax-x", `${x * depth}px`);
+              card.style.setProperty("--parallax-y", `${y * depth}px`);
+            });
+          }
         };
         const onLeave = () => { if (cursorRef.current) { cursorRef.current.dataset.mode = "normal"; cursorRef.current.dataset.active = "false"; } };
+        const resetHero = () => {
+          shirt?.style.setProperty("--tilt-x", "0deg"); shirt?.style.setProperty("--tilt-y", "0deg");
+          cards.forEach((card) => { card.style.setProperty("--parallax-x", "0px"); card.style.setProperty("--parallax-y", "0px"); });
+        };
         window.addEventListener("pointermove", onMove, { passive: true });
         root.addEventListener("pointerleave", onLeave);
-        pointerCleanup = () => { window.removeEventListener("pointermove", onMove); root.removeEventListener("pointerleave", onLeave); };
+        hero?.addEventListener("pointerleave", resetHero);
+        pointerCleanup = () => { window.removeEventListener("pointermove", onMove); root.removeEventListener("pointerleave", onLeave); hero?.removeEventListener("pointerleave", resetHero); };
         root.dataset.cursorEnabled = "true";
 
         const magnets = Array.from(root.querySelectorAll<HTMLElement>(".pill-button"));
