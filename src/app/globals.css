@@ -575,3 +575,44 @@ main .frame{padding-left:20px;padding-right:20px}
 @keyframes mm-page-reveal{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 main>:not(script){animation:mm-page-reveal .65s cubic-bezier(.22,1,.36,1) both}
 @media(prefers-reduced-motion:reduce){main>:not(script){animation:none}html{scroll-behavior:auto}.mm-ribbon div{animation:none}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+/* Double opt-in newsletter surfaces are shared by the global and Memory home footers. */
+.newsletter-footer-shell { border-top:1px solid rgb(243 235 221 / 14%); }
+.newsletter-signup { display:grid; grid-template-columns:minmax(220px,.9fr) minmax(300px,1.1fr); align-items:center; gap:30px; padding:34px 0; color:#F3EBDD; }
+.newsletter-kicker { margin:0 0 10px; color:#D9F24A; font-size:9px; font-weight:700; letter-spacing:.16em; }
+.newsletter-copy h2 { margin:0; color:#F3EBDD; font-family:'Fraunces',Georgia,serif; font-size:clamp(25px,3vw,36px); font-weight:900; line-height:.98; letter-spacing:-.04em; }
+.newsletter-copy>p:last-child { max-width:430px; margin:10px 0 0; color:#c9c0b2; font-size:11px; line-height:1.55; }
+.newsletter-form { display:grid; gap:12px; }
+.newsletter-email-row { display:flex; gap:8px; }
+.newsletter-email-row input { min-width:0; min-height:48px; flex:1; border:1px solid rgb(243 235 221 / 38%); border-radius:5px; padding:10px 12px; background:#201c18; color:#F3EBDD; font:400 13px 'Space Grotesk',Arial,sans-serif; }
+.newsletter-email-row input::placeholder { color:#b8ae9e; }
+.newsletter-email-row input:focus-visible { outline:3px solid #D9F24A; outline-offset:2px; }
+.newsletter-email-row button { min-height:48px; border:0; border-radius:999px; padding:10px 20px; background:#FF5A36; color:#14110F; font:700 12px 'Space Grotesk',Arial,sans-serif; white-space:nowrap; }
+.newsletter-email-row button:focus-visible,.newsletter-email-row button:disabled { outline:3px solid #D9F24A; outline-offset:2px; }
+.newsletter-email-row button:disabled { cursor:wait; opacity:.7; }
+.newsletter-consent { display:flex; align-items:flex-start; gap:8px; color:#c9c0b2; font:400 10px/1.45 'Space Grotesk',Arial,sans-serif; }
+.newsletter-consent input { width:15px; height:15px; flex:none; margin:0; accent-color:#D9F24A; }
+.newsletter-consent a { color:#F3EBDD; text-decoration:underline; text-underline-offset:3px; }
+.newsletter-consent a:focus-visible { outline:2px solid #D9F24A; outline-offset:2px; }
+.newsletter-honeypot { position:absolute!important; left:-10000px!important; width:1px!important; height:1px!important; overflow:hidden!important; }
+.newsletter-notice { margin:0; color:#D9F24A; font-size:11px; line-height:1.5; }
+.newsletter-notice.is-error { color:#ffb8a5; }
+.newsletter-signup-compact { grid-template-columns:minmax(200px,.8fr) minmax(300px,1.2fr); padding:25px 0 30px; border-bottom:1px solid rgb(243 235 221 / 16%); }
+.newsletter-signup-compact .newsletter-copy h2 { font-size:clamp(25px,3vw,36px); }
+@media(max-width:700px) {
+  .newsletter-signup,.newsletter-signup-compact { grid-template-columns:1fr; gap:18px; padding:27px 0; }
+  .newsletter-email-row { flex-direction:column; }
+  .newsletter-email-row button { width:100%; }
+}
+
+.newsletter-preference-page { min-height:68vh; padding:55px 20px 90px; background:#F3EBDD; color:#14110F; }
+.newsletter-preference-card { width:min(560px,100%); margin:0 auto; border:1px solid #14110F22; border-radius:14px; padding:clamp(24px,5vw,48px); background:#fffaf0; }
+.newsletter-preference-card .newsletter-kicker { color:#7D2918; }
+.newsletter-preference-card h1 { margin:0; color:#14110F; font:900 clamp(42px,8vw,64px)/.95 'Fraunces',Georgia,serif; letter-spacing:-.05em; }
+.newsletter-preference-card>p:not(.newsletter-kicker) { margin:17px 0 0; color:#51483e; font-size:13px; line-height:1.6; }
+.newsletter-preference-card>button { min-height:48px; margin-top:23px; border:0; border-radius:999px; padding:11px 22px; background:#FF5A36; color:#14110F; font:700 13px 'Space Grotesk',sans-serif; }
+.newsletter-preference-card>button:focus-visible { outline:3px solid #7D2918; outline-offset:3px; }
+.newsletter-preference-card>button:disabled { cursor:wait; opacity:.65; }
+.newsletter-preference-message { color:#8f2918!important; font-size:11px!important; }
+.newsletter-back-link { display:inline-block; margin-top:22px; color:#14110F; font-size:12px; font-weight:700; text-decoration:underline; text-underline-offset:4px; }
+.newsletter-back-link:focus-visible { outline:3px solid #7D2918; outline-offset:3px; }

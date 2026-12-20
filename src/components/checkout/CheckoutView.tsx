@@ -220,6 +220,7 @@ export function CheckoutView() {
                 <div className="min-w-0">
                   <h3 className="text-xs font-semibold uppercase">{getDisplayTitle(item.name)}</h3>
                   <p className="mt-2 text-[10px] leading-relaxed text-muted">Size {item.size} / {item.color.name}<br />Qty {item.quantity} × {formatINR(item.price)} {item.compareAtPrice > item.price && <span className="line-through">{formatINR(item.compareAtPrice)}</span>}</p>
+                  {item.customization && <p className="mt-1 text-[10px] text-muted">“{item.customization.text}” · {item.customization.year} · {item.customization.tagNumber}</p>}
                 </div>
                 <p className="text-xs font-medium tabular-nums">{formatINR(calculateLineTotal(item))}</p>
               </li>

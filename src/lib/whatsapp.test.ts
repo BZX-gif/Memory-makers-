@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createCartItem } from "@/lib/cart";
+import { createCartItem, createCustomMemoryCartItem } from "@/lib/cart";
 import { formatINR } from "@/lib/utils";
 import { calculateOrderTotals } from "@/lib/pricing";
 import { buildWhatsAppMessage, buildWhatsAppUrl, cleanMessageField, generateOrderReference } from "@/lib/whatsapp";
@@ -95,6 +95,16 @@ describe("WhatsApp order generation", () => {
     expect(message).toContain("Subtotal: ₹3,000");
     expect(message).toContain("FINAL AMOUNT PAYABLE: ₹2,400");
     expect(message).not.toContain("Delivery Note:");
+  });
+
+  it("includes custom memory print details in the manual order message", () => {
+    const custom = createCustomMemoryCartItem({ text: "The night we won", year: 2024, tagNumber: "MM-4812" }, { name: "Vermilion", hex: "#FF5A36" }, "L")!;
+    const message = build([custom]);
+    expect(message).toContain("Printed memory: The night we won");
+    expect(message).toContain("Memory year: 2024");
+    expect(message).toContain("Memory Tag: MM-4812");
+    expect(message).toContain("Size: L");
+    expect(message).toContain("FINAL AMOUNT PAYABLE: ₹600");
   });
 
   it("uses the official click-to-chat URL with proper encoding", () => {

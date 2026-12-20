@@ -3,6 +3,7 @@ import Link from "next/link";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { hasConfiguredWhatsApp, storeConfig } from "@/config/store";
 import { DeveloperCredit } from "./DeveloperCredit";
+import { NewsletterSignup } from "@/components/newsletter/NewsletterSignup";
 import { Wordmark } from "./Wordmark";
 import { collections } from "@/data/collections";
 import { BUNDLE_DISCOUNT, BUNDLE_QUANTITY, UNIT_PRICE } from "@/lib/pricing";
@@ -110,6 +111,8 @@ export function Footer() {
           </div>
         </div>
       </div>
+
+      <div className="newsletter-footer-shell"><div className="frame"><NewsletterSignup /></div></div>
 
       {dropAlertUrl && (
         <div className="border-t border-chalk/15">

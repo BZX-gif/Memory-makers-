@@ -60,6 +60,6 @@ export const faqs: FaqEntry[] = [
   {
     question: "Is my data stored anywhere?",
     answer:
-      "Your bag and checkout draft live only in your own browser's local storage; there is no account system and no customer database on this site. When you press Send, your message travels through WhatsApp like any other chat message you send.",
+      "Your shopping bag and checkout draft stay in your browser. If the owner configures them, Memory Tag accounts/stories, pending Memory Wall submissions and email newsletter preferences are stored securely by the required server services. You can browse and shop without a customer account. Newsletter signup is double opt-in, and the confirmation email includes an unsubscribe link. When you press Send on an order request, that message travels through WhatsApp like any other chat you send."
   },
 ];

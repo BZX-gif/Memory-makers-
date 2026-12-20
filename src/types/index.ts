@@ -43,6 +43,12 @@ export interface Product {
   details: string[];
 }
 
+export interface CustomMemoryDesign {
+  text: string;
+  year: number;
+  tagNumber: string;
+}
+
 export interface CartItem {
   key: string;
   productId: string;
@@ -57,6 +63,7 @@ export interface CartItem {
   size: string;
   color: ProductColor;
   quantity: number;
+  customization?: CustomMemoryDesign;
 }
 
 export interface CheckoutCustomer {

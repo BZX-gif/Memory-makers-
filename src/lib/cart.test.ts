@@ -184,3 +184,25 @@ describe("cart totals and persistence", () => {
     expect(calculateOrderTotals(restored).total).toBe(calculateOrderTotals([item]).total);
   });
 });
+
+describe("custom memory designs", () => {
+  const design = { text: "The night we won", year: 2024, tagNumber: "MM-4812" };
+  const vermilion = { name: "Vermilion", hex: "#FF5A36" };
+
+  it("creates a policy-priced, size-specific custom tee", async () => {
+    const { createCustomMemoryCartItem, CUSTOM_MEMORY_PRODUCT_ID } = await import("@/lib/cart");
+    const item = createCustomMemoryCartItem(design, vermilion, "L", 2)!;
+    expect(item).toMatchObject({ productId: CUSTOM_MEMORY_PRODUCT_ID, size: "L", price: UNIT_PRICE, quantity: 2, customization: design });
+  });
+
+  it("rejects malformed designs and normalizes persisted customizations", async () => {
+    const { createCustomMemoryCartItem, normalizeCartItems } = await import("@/lib/cart");
+    expect(createCustomMemoryCartItem({ ...design, tagNumber: "bad" }, vermilion)).toBeNull();
+    expect(createCustomMemoryCartItem({ ...design, year: 1800 }, vermilion)).toBeNull();
+    expect(createCustomMemoryCartItem(design, { name: "bad", hex: "red" })).toBeNull();
+    const item = createCustomMemoryCartItem(design, vermilion)!;
+    const normalized = normalizeCartItems([{ ...item, price: 1, name: "tampered" }]);
+    expect(normalized).toHaveLength(1);
+    expect(normalized[0]).toMatchObject({ price: UNIT_PRICE, name: "Your Memory Tee · The night we won", customization: design });
+  });
+});

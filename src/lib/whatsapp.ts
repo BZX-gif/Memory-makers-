@@ -78,8 +78,9 @@ export function buildWhatsAppMessage({ reference, customer, items }: BuildMessag
         `Quantity: ${item.quantity}`,
         `Unit Price: ${formatINR(unitPrice(item))}`,
         `Item Total: ${formatINR(calculateLineTotal(item))}`,
-        "",
       );
+      if (item.customization) lines.push(`Printed memory: ${cleanMessageField(item.customization.text, 40)}`, `Memory year: ${item.customization.year}`, `Memory Tag: ${cleanMessageField(item.customization.tagNumber, 10)}`);
+      lines.push("");
     });
 
     if (orderItems.some((item) => item.productId === FRAME_PRODUCT_ID)) {

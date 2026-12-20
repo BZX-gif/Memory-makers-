@@ -12,6 +12,7 @@ import { QuantityControl } from "@/components/ui/QuantityControl";
 import { useCart } from "@/context/CartContext";
 import { getDisplayTitle } from "@/lib/seo";
 import { calculateLineTotal, SHIPPING_LABEL } from "@/lib/pricing";
+import { CUSTOM_MEMORY_PRODUCT_ID } from "@/lib/cart";
 import { formatINR } from "@/lib/utils";
 
 /** The premium slide-over bag. One page-level instance, opened from anywhere. */
@@ -133,12 +134,12 @@ export function CartDrawer() {
                   <ul className="mt-5 divide-y divide-ink/10 border-t border-ink/10">
                     {items.map((item) => (
                       <li key={item.key} className="grid grid-cols-[68px_1fr] gap-4 py-4">
-                        <Link href={`/product/${item.slug}`} onClick={closeDrawer} className="relative aspect-[3/4] self-start overflow-hidden bg-stone">
+                        <Link href={item.productId === CUSTOM_MEMORY_PRODUCT_ID ? "/#make-your-memory" : `/product/${item.slug}`} onClick={closeDrawer} className="relative aspect-[3/4] self-start overflow-hidden bg-stone">
                           <Image src={item.image} alt={getDisplayTitle(item.name)} fill sizes="68px" className="object-contain" />
                         </Link>
                         <div className="min-w-0">
                           <div className="flex items-start justify-between gap-3">
-                            <Link href={`/product/${item.slug}`} onClick={closeDrawer} className="text-[11px] font-semibold uppercase leading-snug tracking-[-0.01em] hover:underline">
+                            <Link href={item.productId === CUSTOM_MEMORY_PRODUCT_ID ? "/#make-your-memory" : `/product/${item.slug}`} onClick={closeDrawer} className="text-[11px] font-semibold uppercase leading-snug tracking-[-0.01em] hover:underline">
                               {getDisplayTitle(item.name)}
                             </Link>
                             <button
@@ -153,6 +154,7 @@ export function CartDrawer() {
                           <p className="mt-1.5 text-[9px] uppercase tracking-[0.08em] text-muted">
                             Size {item.size} · {item.color.name}
                           </p>
+                          {item.customization && <p className="mt-1 text-[9px] leading-relaxed text-muted">“{item.customization.text}” · {item.customization.year} · {item.customization.tagNumber}</p>}
                           <p className="mt-1 text-[9px] uppercase tracking-[0.08em] text-muted">
                             <span className="line-through">{formatINR(item.compareAtPrice)}</span>
                             <span className="ml-1.5 text-ink">{formatINR(item.price)}</span> each

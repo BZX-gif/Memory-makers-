@@ -22,7 +22,7 @@ Open `http://localhost:3000`. For a production build, run `npm run build` follow
 - Confirmed drop dates, collection prices, and the real story text replacing the `[YOUR ...]` placeholders.
 - Official Instagram handle and contact email.
 
-**WEAR YOUR MEMORIES.** A premium, responsive streetwear storefront built with Next.js, TypeScript and Tailwind CSS. It runs without a database, authentication, paid APIs or a payment gateway. Customers prepare an itemised order request and choose to send it themselves in WhatsApp.
+**WEAR YOUR MEMORIES.** A premium, responsive streetwear storefront built with Next.js, TypeScript and Tailwind CSS. The core storefront runs without authentication or a payment gateway. Customers prepare an itemised order request and choose to send it themselves in WhatsApp. The optional moderated Memory Wall can use Supabase when its server-only environment variables and migration are configured.
 
 > **Launch status:** pricing, cart and checkout are implemented and production-buildable. Every tee sells for **₹600** (MRP ₹1,200) with **free shipping**, and **4+ tees unlock one ₹600 discount per order**. The catalogue has 13 garment designs from 14 supplied photos; the fifteenth image is the supplied logo. Official names, fabric specifications and stocked sizes still need owner confirmation. Stock counts are manual catalogue values, not live warehouse inventory. The business WhatsApp number is configured in `src/config/store.ts` (`+91 81284 64638`).
 
@@ -45,9 +45,9 @@ See **[the complete photo-by-photo migration report](docs/PRODUCT_MIGRATION.md)*
 - Official `https://wa.me/` handoff supporting the mobile app and WhatsApp Web.
 - Honest handoff page: reopen WhatsApp, review/copy the message, and explicit reminders that the customer must press **Send** and the team must confirm the order.
 - Configured scarcity labels per product (`ONLY 12 LEFT`, `ONLY 5 LEFT`, `LIMITED DROP`, `SELLING FAST`) derived from manual stock counts; quantities cannot exceed configured stock.
-- No payment collection, fake confirmation, reviews, trust badges, live-inventory claims or newsletter backend.
+- No payment collection, fake order confirmation, reviews, trust badges or live-inventory claims. Footer double-opt-in code is present, but sending stays disabled until Supabase and a verified Resend sender are configured.
 - Responsive images, local fonts, reduced-motion support, semantic controls, metadata, Open Graph, sitemap, robots rules, loading/error/not-found pages.
-- 145 unit/rendering tests for original-asset preservation, catalogue integrity, filtering, variants, the pricing table (1–10 tees), cart/checkout/WhatsApp parity, stock caps, cart recovery, validation, order drafts, references and WhatsApp formatting.
+- Unit/rendering tests for original-asset preservation, catalogue integrity, filtering, variants, the pricing table (1–10 tees), cart/checkout/WhatsApp parity, stock caps, cart recovery, validation, custom memory item normalization, order drafts, references and WhatsApp formatting.
 
 ## Technology
 
@@ -58,7 +58,7 @@ See **[the complete photo-by-photo migration report](docs/PRODUCT_MIGRATION.md)*
 - Vitest
 - LocalStorage for bag, Buy Now selection and browser-local order handoff drafts
 
-All runtime services used by the storefront are free. There are no API keys or secrets.
+The base storefront has no payment API key requirements. Supabase credentials are optional and required only for live Memory Wall submission/approval flows; the service-role key must remain server-only.
 
 ## Installation
 
@@ -301,3 +301,10 @@ For release, repeat these browser journeys with the owner's real configuration:
 12. Verify all root originals with `sha256sum -c docs/original-image-checksums.sha256`.
 
 Run `npm test && npm run typecheck && npm run build` before every deployment.
+
+
+## Phase 2 — homepage motion and Memory Wall
+
+Phase 2 implementation is being delivered in the requested sequence. Current work and boundaries are documented in **[docs/PHASE_2_IMPLEMENTATION.md](docs/PHASE_2_IMPLEMENTATION.md)**, including per-step before/after notes, the setup instructions, required owner assets, and quality checks not yet measured. Steps 1–9 have implementation on the active branch. The existing polished 404 and 1200×630 OG assets were retained; production Supabase/Auth/Resend configuration and any payment-provider commerce still require owner setup.
+
+For live Memory Wall, Memory Tag accounts and newsletter sign-up, configure the public Supabase URL/anon key and server-only service-role variables described in `.env.example`, then apply migrations `202612200001_memory_tag_and_wall.sql`, `202612200002_tag_ownership_flows.sql` and `202612200003_newsletter_double_opt_in.sql` in order. Configure Supabase Auth email redirect/SMTP settings, provision each tag with a private one-time claim code, and configure a verified Resend sender plus server API key for newsletter confirmations. See the implementation guide for exact setup. Without configuration, the Wall stays in placeholder/demo mode, tag accounts are unavailable and newsletter submissions return a setup message. New Wall submissions require manual review in Supabase; an admin moderation UI is not included.
