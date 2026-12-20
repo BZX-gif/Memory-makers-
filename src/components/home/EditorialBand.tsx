@@ -4,9 +4,9 @@ import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/ui/Reveal";
 
 /**
- * Editorial campaign band. These two photographs are styling/atmosphere
- * imagery supplied with the brand — they are NOT catalogue items, and the
- * copy says so explicitly so nobody mistakes them for purchasable pieces.
+ * Editorial styling band. The model image is an AI styling visualization
+ * from an existing look preview, never a catalogue photo. Original product
+ * photographs remain the source of truth for every selectable piece.
  */
 export function EditorialBand() {
   return (
@@ -14,28 +14,29 @@ export function EditorialBand() {
       <div className="grid lg:grid-cols-12">
         <Reveal className="relative aspect-[4/5] overflow-hidden sm:aspect-[16/10] lg:col-span-5 lg:aspect-auto lg:min-h-[620px]">
           <Image
-            src="/images/campaign-hero.jpg"
-            alt="Editorial campaign photograph: a model wears a relaxed dark T-shirt with black trousers in a daylight studio — styling reference, not a catalogue item"
+            src="/images/looks/look-lavender-tanjiro-polo.jpg"
+            alt="AI styling visualization of a model wearing the lavender Tanjiro polo; styling reference, not product photography"
             fill
             sizes="(max-width: 1024px) 100vw, 42vw"
             className="object-cover"
           />
+          <span className="absolute bottom-4 left-4 z-10 border border-white/25 bg-obsidian/75 px-3 py-2 text-[8px] font-semibold uppercase tracking-[0.16em] text-ivory backdrop-blur-sm">
+            AI styling visualization · not product photography
+          </span>
         </Reveal>
         <div className="flex flex-col justify-between gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:col-span-7 lg:px-14 lg:py-20">
           <div>
-            <p className="eyebrow text-chalk/50">Editorial / How it sits on a person</p>
+            <p className="eyebrow text-chalk/50">Lookbook / AI styling visualization</p>
             <h2 id="editorial-heading" className="mt-7 max-w-[16ch] text-[clamp(2.6rem,5.6vw,5.6rem)] font-semibold uppercase leading-[0.9] tracking-[-0.055em]">
-              Cut to be<br />
-              <span className="font-serif font-normal normal-case italic tracking-normal">lived in.</span>
+              A story worth<br />
+              <span className="font-serif font-normal normal-case italic tracking-normal">wearing.</span>
             </h2>
             <div className="mt-8 grid gap-8 border-t border-chalk/20 pt-8 md:grid-cols-2">
               <p className="text-base leading-relaxed sm:text-lg">
-                Relaxed through the body, clean at the shoulder, long enough to sit right over straight
-                trousers — the proportion this campaign photograph plays with, and a useful reference for
-                how you might style your own piece.
+                A familiar character can make a simple outfit feel like your own. This AI styling preview imagines one way to wear the lavender Tanjiro polo; the original catalogue photograph remains the reference for the actual garment and artwork.
               </p>
               <p className="text-[13px] leading-relaxed text-chalk/60">
-                These campaign photographs show styling and proportion only. The garment you order is shown in the catalogue photographs, with its print and colour visible.
+                Look previews are illustrative, not exact product renders. Galleries use the unchanged supplied photographs; generated angles or back views are never presented as product evidence.
               </p>
             </div>
           </div>

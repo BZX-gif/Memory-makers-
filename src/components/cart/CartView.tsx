@@ -87,7 +87,7 @@ export function CartView() {
           <Link href="/shop" className="text-link mt-8"><ArrowLeft size={14} /> Continue shopping</Link>
         </section>
 
-        <aside className="h-fit bg-chalk p-5 sm:p-8 lg:sticky lg:top-36 lg:col-span-4" aria-labelledby="summary-heading">
+        <aside className="h-fit border border-ink/10 bg-chalk p-5 sm:p-8 lg:sticky lg:top-36 lg:col-span-4" aria-labelledby="summary-heading">
           <h2 id="summary-heading" className="text-xl font-semibold uppercase tracking-[-0.035em]">Order summary</h2>
           <OrderBreakdown totals={totals} className="mt-6" />
           <Link href="/checkout" className="button-dark mt-7 flex w-full">Proceed to checkout <ArrowRight size={15} /></Link>

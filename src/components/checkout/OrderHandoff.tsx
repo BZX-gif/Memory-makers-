@@ -120,7 +120,7 @@ export function OrderHandoff({ reference }: { reference: string }) {
           </details>
         </div>
 
-        <aside className="h-fit bg-chalk p-6 sm:p-7 lg:col-span-5" aria-labelledby="request-summary">
+        <aside className="h-fit border border-ink/10 bg-chalk p-6 sm:p-7 lg:col-span-5" aria-labelledby="request-summary">
           <div className="flex items-center justify-between border-b border-ink/15 pb-5">
             <h2 id="request-summary" className="text-lg font-semibold uppercase tracking-[-0.03em]">Request summary</h2>
             <p className="text-[10px] font-medium">{draft.reference}</p>

@@ -3,9 +3,11 @@
 @tailwind utilities;
 
 :root {
-  --paper: #f3f1eb;
-  --ink: #11110f;
-  --line: rgba(17, 17, 15, 0.18);
+  --paper: #f4f1e9;
+  --ink: #12110f;
+  --line: rgba(18, 17, 15, 0.18);
+  --champagne: #c7ad7c;
+  --chalk: #faf9f5;
 }
 
 * {
@@ -50,7 +52,7 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid #2447d8;
+  outline: 2px solid #9c804d;
   outline-offset: 4px;
 }
 
@@ -76,41 +78,40 @@ img {
   }
 
   .button-dark {
-    @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-ink bg-ink px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-chalk shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:bg-transparent hover:text-ink hover:shadow-lift disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-soft;
+    @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-none border border-ink bg-ink px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-chalk shadow-none transition-all duration-300 hover:-translate-y-0.5 hover:bg-transparent hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0;
   }
 
   .button-light {
-    @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-ink bg-transparent px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-ink hover:text-chalk hover:shadow-lift disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none;
+    @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-none border border-ink bg-transparent px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-ink hover:text-chalk disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0;
   }
 
-  /* Floating surface for panels and cards — the soft, layered depth of the redesign. */
+  /* Quiet, flush surfaces keep attention on the photographed piece. */
   .surface {
-    @apply rounded-3xl border border-ink/10 bg-chalk shadow-soft;
+    @apply border border-ink/10 bg-chalk;
   }
 
-  /* Champagne-gold call to action for the dark stage surfaces. */
+  /* A single champagne accent, without a metallic gradient or heavy glow. */
   .button-gold {
     display: inline-flex;
     min-height: 3rem;
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
-    border-radius: 9999px;
-    border: 1px solid rgba(231, 200, 138, 0.45);
-    background-image: linear-gradient(92deg, #eed6a4 0%, #e7c88a 38%, #c2954f 100%);
+    border-radius: 0;
+    border: 1px solid #c7ad7c;
+    background: #c7ad7c;
     color: #17140d;
     padding: 0.75rem 1.75rem;
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    box-shadow: 0 14px 38px -14px rgba(201, 160, 90, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .button-gold:hover {
     transform: translateY(-2px);
-    box-shadow: 0 22px 50px -16px rgba(201, 160, 90, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    background: #ddc99f;
   }
 
   .button-gold:active {
@@ -124,7 +125,6 @@ img {
 
   .button-gold:disabled:hover {
     transform: none;
-    box-shadow: 0 14px 38px -14px rgba(201, 160, 90, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.55);
   }
 
   .text-link {
@@ -136,7 +136,7 @@ img {
   }
 
   .text-field {
-    @apply min-h-12 w-full rounded-xl border border-ink/25 bg-chalk px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-ink disabled:opacity-60;
+    @apply min-h-12 w-full rounded-none border border-ink/25 bg-chalk px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-ink disabled:opacity-60;
   }
 }
 
@@ -212,6 +212,43 @@ p {
 .button-light:active {
   transform: scale(0.985);
 }
+
+/* Campaign presentation: full-bleed photography on mobile, an ivory editorial
+   column beside the image on wide screens. The source image remains a labelled
+   styling visualization; all product photography stays untouched. */
+.campaign-hero-inner {
+  min-height: min(820px, max(650px, calc(100svh - 106px)));
+}
+
+.campaign-hero-image {
+  object-position: 50% 16%;
+}
+
+.campaign-hero-shade {
+  background: linear-gradient(180deg, rgba(12, 11, 10, 0.04) 0%, rgba(12, 11, 10, 0.12) 28%, rgba(12, 11, 10, 0.82) 100%);
+}
+
+@media (min-width: 1024px) {
+  .campaign-hero-inner {
+    min-height: min(900px, calc(100svh - 108px));
+  }
+
+  .campaign-hero-image {
+    object-position: 50% 14%;
+  }
+
+  .campaign-hero-shade {
+    background:
+      linear-gradient(90deg, #f4f1e9 0%, rgba(244, 241, 233, 0.97) 31%, rgba(244, 241, 233, 0.82) 42%, rgba(244, 241, 233, 0.18) 58%, transparent 73%),
+      linear-gradient(0deg, rgba(12, 11, 10, 0.22), transparent 36%);
+  }
+}
+
+/* Use clean, tailored corners for panels and product imagery; keep circular
+   markers and swatches circular where their meaning depends on it. */
+.rounded-3xl { border-radius: 0; }
+.rounded-2xl { border-radius: 1px; }
+.rounded-xl { border-radius: 1px; }
 
 @media (prefers-reduced-motion: reduce) {
   html {

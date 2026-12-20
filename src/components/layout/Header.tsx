@@ -68,7 +68,7 @@ function ScrollProgress() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="absolute inset-x-0 bottom-0 h-px origin-left bg-ink/70"
+      className="absolute inset-x-0 bottom-0 h-px origin-left bg-[#9a804d]"
     />
   );
 }
@@ -95,8 +95,8 @@ export function Header() {
   }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-ink/15 bg-paper/95 backdrop-blur-md">
-      <div className="border-b border-ink/10 py-2 text-center">
+    <header className="sticky top-0 z-50 border-b border-ink/15 bg-paper/95 backdrop-blur-xl">
+      <div className="border-b border-ink/10 bg-[#ece7dc] py-2 text-center">
         <RotatingAnnouncement />
       </div>
       <div className="frame flex h-[72px] items-center justify-between lg:h-20">
@@ -114,8 +114,8 @@ export function Header() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative py-2 text-[11px] font-medium uppercase tracking-[0.12em] transition-opacity hover:opacity-50",
-                  active && "after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:bg-ink",
+                  "relative py-2 text-[10px] font-medium uppercase tracking-[0.16em] transition-opacity hover:opacity-50",
+                  active && "after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:bg-[#9a804d]",
                 )}
               >
                 {item.label}

@@ -81,7 +81,7 @@ export function CartDrawer() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="cart-drawer-heading"
-            className="absolute inset-y-0 right-0 flex w-full max-w-[26rem] flex-col rounded-l-3xl border-l border-ink/20 bg-paper shadow-[-30px_0_80px_-40px_rgba(17,17,15,0.6)]"
+            className="absolute inset-y-0 right-0 flex w-full max-w-[26rem] flex-col rounded-none border-l border-ink/20 bg-paper shadow-[-18px_0_48px_-34px_rgba(18,17,15,0.42)]"
             initial={reduceMotion ? false : { x: "100%" }}
             animate={{ x: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { x: "100%" }}

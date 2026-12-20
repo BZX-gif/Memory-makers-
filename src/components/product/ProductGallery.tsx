@@ -44,7 +44,7 @@ export function ProductGallery({ product, selectedImage, onSelectImage }: Produc
   return (
     <div>
       <div
-        className="group/gallery relative aspect-[3/4] overflow-hidden rounded-3xl bg-[#dedbd3] shadow-soft"
+        className="group/gallery relative aspect-[4/5] overflow-hidden border border-ink/10 bg-[#e8e4db]"
         onPointerMove={onPointerMove}
         onKeyDown={(event) => {
           if (event.key === "ArrowRight") { event.preventDefault(); step(1); }
