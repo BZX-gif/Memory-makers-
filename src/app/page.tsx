@@ -3,6 +3,7 @@ import { MotionFoundation } from "@/components/home/MotionFoundation";
 import { InteractiveHeroTee } from "@/components/home/InteractiveHeroTee";
 import { PinnedTagScene } from "@/components/home/PinnedTagScene";
 import { ChapterCard } from "@/components/home/ChapterCard";
+import { MemoryWall } from "@/components/home/MemoryWall";
 import { products } from "@/data/products";
 
 const chapters = [
@@ -46,6 +47,7 @@ export default function HomePage() {
       <section className="collections-section" id="collections"><div className="collections-head"><h2>Three chapters</h2><p>Each collection is a chapter of a life.<br />[YOUR DROP DATES]</p></div><div className="chapter-grid">{chapters.map((chapter) => { const product = products.find((item) => item.category === chapter.category); return product ? <ChapterCard key={chapter.number} chapter={chapter} product={product} /> : null; })}</div></section>
       <PinnedTagScene />
       <section className="tag-panel" id="tag"><div className="tag-copy"><p className="tag-eyebrow">THE MEMORY TAG</p><h2>A label that holds a lifetime.</h2><p>Tap your phone to the tag. Add a photo, a voice note, a date. Pass the garment on and the next owner inherits the whole story.</p></div><div className="phone" aria-label="A preview of a Memory Tag story"><div className="phone-screen"><p className="phone-title">No. 0001 · the green jacket</p><div className="phone-photo"><span>1998</span></div><p className="phone-story">Dad wore it to my first day. [YOUR STORY]</p><div className="progress-track"><span /></div><p className="voice-note">Voice note · 0:42</p></div></div></section>
+      <MemoryWall />
       <section className="closing-cta"><h2>What will you <span>make</span><br className="desktop-break" /> them remember?</h2><a href="#collections" className="pill-button cream-button">Start your story</a></section>
     </div>
     <footer className="memory-footer"><p>Memory Makers. Made to be remembered.</p><p><span>[YOUR INSTAGRAM]</span><span>/</span><span>[YOUR EMAIL]</span></p></footer>

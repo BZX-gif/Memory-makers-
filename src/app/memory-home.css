@@ -348,3 +348,67 @@ body:has(.memory-home) main { animation:none !important; }
   .chapter-tee-fallback { opacity:.3; }
   .chapter-open-hint { max-height:16px; margin-top:14px; opacity:.7; }
 }
+
+/* The Memory Wall is a bounded pan/zoom canvas; it never adds page-width overflow. */
+.memory-wall-section { padding:110px 56px 75px; background:var(--ink); color:var(--cream); }
+.memory-wall-heading { display:flex; align-items:end; justify-content:space-between; gap:30px; margin:0 auto 34px; max-width:1280px; }
+.memory-wall-heading h2 { margin:0; font:900 clamp(52px,7vw,92px)/.92 'Fraunces',Georgia,serif; letter-spacing:-.04em; }
+.memory-wall-heading>p { margin:0 0 5px; color:var(--muted); font:400 15px/1.5 'Space Grotesk',sans-serif; text-align:right; }
+.wall-kicker { margin:0 0 16px; color:var(--lime); font:700 10px/1 'Space Grotesk',sans-serif; letter-spacing:.17em; text-transform:uppercase; }
+.memory-wall-stage { position:relative; height:min(72vw,720px); min-height:460px; overflow:hidden; border:1px solid var(--line); background-color:#1A1714; background-image:radial-gradient(#3A332C 1px,transparent 1px); background-size:22px 22px; cursor:grab; touch-action:none; }
+.memory-wall-stage:active { cursor:grabbing; }
+.memory-wall-canvas { position:absolute; top:50%; left:50%; width:1120px; height:1030px; transform-origin:center; transition:transform .12s ease-out; }
+.wall-card { position:absolute; display:flex; width:218px; height:250px; flex-direction:column; border:0; padding:10px 10px 34px; color:var(--ink); text-align:left; box-shadow:0 15px 30px #0005; touch-action:none; transition:box-shadow .2s ease; }
+.wall-card:hover,.wall-card:focus-visible { z-index:10; box-shadow:0 22px 48px #0008; outline:2px solid var(--lime); outline-offset:3px; }
+.wall-photo { position:relative; display:grid; width:100%; height:153px; flex:none; place-items:center; overflow:hidden; color:var(--ink); }
+.wall-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.wall-photo i { max-width:130px; font:700 8px/1.5 'Space Grotesk',sans-serif; font-style:normal; letter-spacing:.12em; text-align:center; }
+.wall-year { display:block; margin:9px 0 0; font:900 25px/.9 'Fraunces',Georgia,serif; }
+.wall-caption { position:absolute; right:7px; bottom:7px; left:10px; overflow:hidden; color:var(--ink); font:600 19px/1 'Caveat',cursive; text-overflow:ellipsis; white-space:nowrap; }
+.wall-add-card { position:absolute; top:790px; left:836px; display:flex; width:218px; height:210px; flex-direction:column; align-items:center; justify-content:center; gap:10px; border:1px dashed #F3EBDD66; background:#14110F; color:var(--cream); }
+.wall-add-card>span { display:grid; width:42px; height:42px; place-items:center; border:1px solid var(--vermillion); border-radius:50%; color:var(--vermillion); font-size:27px; }
+.wall-add-card b { font:900 25px/1 'Fraunces',Georgia,serif; }
+.wall-add-card i { color:var(--muted); font:400 11px 'Space Grotesk',sans-serif; font-style:normal; }
+.wall-zoom-controls { position:absolute; right:14px; bottom:14px; z-index:20; display:flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:5px; background:var(--ink); color:var(--cream); }
+.wall-zoom-controls button { display:grid; width:38px; height:38px; place-items:center; border:0; border-radius:50%; background:transparent; color:var(--cream); font:500 23px/1 'Space Grotesk',sans-serif; }
+.wall-zoom-controls button:hover,.wall-zoom-controls button:focus-visible { background:var(--lime); color:var(--ink); }
+.wall-zoom-controls span { min-width:40px; text-align:center; font:500 10px 'Space Grotesk',sans-serif; }
+.wall-hint { position:absolute; bottom:27px; left:18px; color:var(--muted); font:700 8px/1 'Space Grotesk',sans-serif; letter-spacing:.15em; pointer-events:none; }
+.wall-dialog-backdrop { position:fixed; inset:0; z-index:200; display:grid; place-items:center; overflow:auto; padding:20px; background:#14110fee; backdrop-filter:blur(8px); }
+.wall-story-dialog,.wall-add-dialog { position:relative; width:min(520px,100%); max-height:92svh; overflow:auto; border-radius:22px; padding:28px; background:var(--cream); color:var(--ink); box-shadow:0 28px 90px #0008; }
+.wall-modal-close { position:absolute; top:12px; right:12px; z-index:3; display:grid; width:44px; height:44px; place-items:center; border:1px solid #14110F44; border-radius:50%; background:var(--cream); color:var(--ink); font:400 29px/1 'Space Grotesk',sans-serif; }
+.wall-story-photo { position:relative; height:330px; margin:-28px -28px 26px; background:var(--lime); }
+.wall-story-photo img { width:100%; height:100%; object-fit:cover; }
+.wall-story-dialog .wall-kicker,.wall-add-dialog .wall-kicker { color:#7D2918; }
+.wall-story-dialog h3,.wall-add-dialog h3 { margin:0 0 14px; color:var(--ink); font:900 48px/.98 'Fraunces',Georgia,serif; }
+.wall-story-dialog>p:last-child { color:#5A5147; font-size:14px; line-height:1.6; }
+.wall-add-form { display:grid; gap:16px; }
+.wall-upload { position:relative; display:grid; min-height:190px; place-items:center; overflow:hidden; border:1px dashed #14110F88; background:#E9E2D5; color:#5A5147; font:700 12px 'Space Grotesk',sans-serif; }
+.wall-upload input { position:absolute; inset:0; width:100%; height:100%; opacity:.001; cursor:pointer; }
+.wall-upload img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
+.wall-add-form>label:not(.wall-upload) { display:grid; gap:7px; color:var(--ink); font:700 11px 'Space Grotesk',sans-serif; }
+.wall-add-form>label:not(.wall-upload) input { min-height:46px; border:1px solid #14110F55; border-radius:6px; padding:10px 12px; background:transparent; color:var(--ink); font:400 14px 'Space Grotesk',sans-serif; }
+.wall-review-note,.wall-add-form .wall-error { margin:0; color:#5A5147; font:400 11px/1.5 'Space Grotesk',sans-serif; }
+.wall-add-form .wall-error { color:#8D2413; }
+.wall-submit,.wall-pending button { min-height:48px; border:0; border-radius:999px; padding:12px 24px; background:var(--vermillion); color:var(--ink); font:700 14px 'Space Grotesk',sans-serif; }
+.wall-pending { border-left:3px solid var(--lime); padding:16px; background:#eae3d6; }
+.wall-pending b { font:900 26px 'Fraunces',Georgia,serif; }
+.wall-pending p { color:#5A5147; font-size:13px; line-height:1.5; }
+@media(max-width:760px) {
+  .memory-wall-section { padding:82px 18px 50px; }
+  .memory-wall-heading { align-items:flex-start; flex-direction:column; gap:12px; }
+  .memory-wall-heading h2 { font-size:clamp(48px,12vw,68px); }
+  .memory-wall-heading>p { text-align:left; font-size:13px; }
+  .memory-wall-stage { height:590px; min-height:0; }
+  .memory-wall-canvas { transform-origin:center; }
+  .wall-zoom-controls { right:8px; bottom:8px; }
+  .wall-hint { bottom:24px; left:10px; max-width:100px; font-size:7px; line-height:1.4; }
+  .wall-story-dialog,.wall-add-dialog { padding:20px; border-radius:18px; }
+  .wall-story-photo { height:260px; margin:-20px -20px 20px; }
+  .wall-story-dialog h3,.wall-add-dialog h3 { font-size:40px; }
+  .wall-upload { min-height:150px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .memory-wall-canvas { transition:none; }
+  .wall-card,.wall-add-card,.wall-zoom-controls button { transition:none; }
+}
