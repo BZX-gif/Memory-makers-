@@ -3,12 +3,14 @@ import "@fontsource-variable/archivo/standard.css";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./globals.css";
+import "./cinematic.css";
 import { CartProvider } from "@/context/CartContext";
 import { Header } from "@/components/layout/Header";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { AddToCartNotice } from "@/components/cart/AddToCartNotice";
 import { Footer } from "@/components/layout/Footer";
 import { BackToTop } from "@/components/ui/BackToTop";
+import { ScrollSignal } from "@/components/layout/ScrollSignal";
 import { GrainOverlay } from "@/components/ui/GrainOverlay";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { organizationSchema, pageMetadata, webSiteSchema } from "@/lib/seo";
@@ -30,7 +32,7 @@ export const metadata: Metadata = {
     ],
   }),
   title: {
-    default: `${storeConfig.brandName} | ${storeConfig.tagline} Personalised Frames & Graphic Tees`,
+    default: `${storeConfig.brandName}® | Where imagination becomes real`,
     template: `%s — ${storeConfig.brandName}`,
   },
   metadataBase: new URL(siteUrl),
@@ -49,8 +51,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f1eb" },
-    { media: "(prefers-color-scheme: dark)", color: "#11110f" },
+    { media: "(prefers-color-scheme: light)", color: "#090a08" },
+    { media: "(prefers-color-scheme: dark)", color: "#090a08" },
   ],
 };
 
@@ -58,6 +60,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-IN" data-scroll-behavior="smooth">
       <body>
+        <ScrollSignal />
         <CartProvider>
           <a
             href="#main-content"
