@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { createClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
+import { getSupabaseAdminClient } from "@/lib/supabase-admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -8,15 +8,8 @@ const BUCKET = "memory-wall";
 const MAX_BYTES = 5 * 1024 * 1024;
 const ALLOWED = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"]]);
 
-function adminClient() {
-  const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
-}
-
 export async function GET() {
-  const supabase = adminClient();
+  const supabase = getSupabaseAdminClient();
   if (!supabase) return NextResponse.json({ posts: [] }, { headers: { "Cache-Control": "no-store" } });
   const { data, error } = await supabase.from("wall_posts").select("id,caption,year,image_path,created_at").eq("status", "approved").order("created_at", { ascending: false }).limit(36);
   if (error) return NextResponse.json({ error: "The wall is taking a little rest." }, { status: 503, headers: { "Cache-Control": "no-store" } });
@@ -28,7 +21,7 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  const supabase = adminClient();
+  const supabase = getSupabaseAdminClient();
   if (!supabase) return NextResponse.json({ error: "The Memory Wall isn’t connected just yet. Please try again later." }, { status: 503 });
   let form: FormData;
   try { form = await request.formData(); } catch { return NextResponse.json({ error: "That upload didn’t come through. Please try again." }, { status: 400 }); }

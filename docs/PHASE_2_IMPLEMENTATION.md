@@ -13,7 +13,7 @@ This is a per-step implementation and handoff note for the Phase 2 storefront up
 | 5 — Memory Wall | No community story wall. | Draggable/zoomable wall with 12 explicitly marked placeholders, story dialog and moderation-pending submission flow. Supabase migration and server endpoint support approved reads and pending photo submissions. |
 | 6 — Make your memory | No live custom-design path. | Text/year/color/size customizer, lazy placeholder-tee 3D preview with a 2D alternative, downloadable/native-share 1080×1350 social card, and add-to-existing-cart flow. Cart, checkout and WhatsApp handoff retain the design text, year and tag number. |
 | 7 — Opt-in sound | No sound setting or UI feedback sounds. | Keyboard-accessible Sound on/off control, persisted opt-in preference, off by default. Short, low-volume Web Audio tones are synthesized only on tagged UI actions after an explicit enable; no ambient/autoplay audio or audio assets are required. |
-| 8 — Commerce, tag ownership/story/transfer backend | Existing local/WhatsApp/manual commerce only. | The prior Memory Tag/Wall migration provides initial owner, tag, story and wall tables. Payment-provider commerce, tag claim/story/transfer user flows, and production integration are not implemented. |
+| 8 — Commerce, tag ownership/story/transfer backend | Existing local/WhatsApp/manual commerce only; no owner-accessible tag journey. | Added a private tag portal with Supabase email-link authentication, one-time tag claim codes, owner-only text/date stories, public/private timeline switch, and single-use seven-day transfer invitations bound to the recipient email. Payment-provider commerce, media/voice stories, and production connection/configuration remain outstanding. |
 | 9 — 404, OG images, newsletter double opt-in | Existing site surfaces. | Not completed as a Phase 2 step. Existing 404/metadata assets remain; no newsletter provider or double opt-in flow is connected. |
 
 The approved homepage structure, copy and palette remain in place; new sections extend the existing presentation rather than replacing it.
@@ -27,28 +27,46 @@ The approved homepage structure, copy and palette remain in place; new sections 
 
 ## Environment and Supabase setup
 
-All Supabase variables are optional for local/demo use. Without them, the wall uses its clearly labeled placeholders and post submission reports that live submission setup is missing. For live Memory Wall behavior:
+All Supabase variables are optional for local/demo use. Without them, the Wall uses its clearly labeled placeholders and authenticated tag management is unavailable. For a deployment with the Memory Wall and tag portal enabled:
 
-1. Apply `supabase/migrations/202612200001_memory_tag_and_wall.sql` to the target Supabase project.
-2. Set `SUPABASE_URL` (or `NEXT_PUBLIC_SUPABASE_URL`) and `SUPABASE_SERVICE_ROLE_KEY` in the server deployment environment. Keep the service-role key server-only; never prefix it with `NEXT_PUBLIC_`.
-3. The SQL creates a private image bucket and RLS-backed owner/tag/story/wall-post tables. Wall submissions stay pending; manually review/approve them in Supabase. There is no moderation UI yet.
+1. Apply `supabase/migrations/202612200001_memory_tag_and_wall.sql`, then `supabase/migrations/202612200002_tag_ownership_flows.sql` to the target project.
+2. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` for the browser email-link sign-in, and `SUPABASE_URL` plus `SUPABASE_SERVICE_ROLE_KEY` for server APIs. The service-role key must remain server-only; never add a `NEXT_PUBLIC_` prefix to it.
+3. In Supabase Auth, set the project Site URL, allow the deployed `/memory-tag/*` callback paths, and configure a production SMTP sender and email-link template. The default project mail sender may be rate-limited and is not a production email service.
+4. Provision each physical tag and print its claim code. Example SQL for a new tag (run once per unused ID) returns a 48-character, 24-byte random code exactly once; provide it securely with that garment and do not store the plaintext in the app/repository:
 
-The storefront's normal purchase path continues to use the configured WhatsApp handoff, not a hosted checkout. Do not add real payment credentials or keys to the repository.
+   ```sql
+   with provision as materialized (
+     select encode(gen_random_bytes(24), 'hex') as code
+   ), inserted as (
+     insert into public.tags (tag_id, garment_reference, claim_code_hash)
+     select 'MM-0001', 'Owner-supplied garment reference', encode(digest(lower(code), 'sha256'), 'hex')
+     from provision
+     returning tag_id
+   )
+   select inserted.tag_id, provision.code as one_time_claim_code
+   from inserted cross join provision;
+   ```
+
+5. Current owners can create a seven-day email-bound transfer link and share it themselves. No transfer-email delivery provider is connected. Claiming and transfers require a verified Supabase Auth email matching the invite recipient.
+6. Stories currently support text and an optional date; no user photo/voice upload is implemented for the private tag timeline. The public/private setting is owner-controlled; private is the default.
+7. Wall photo submissions remain pending; review/approve them manually in Supabase. There is no moderation UI yet.
+
+The storefront's normal purchase path continues to use the configured WhatsApp handoff, not a hosted checkout. Product payment, fulfillment, and shipping integrations are not connected. Do not add real payment credentials or service keys to the repository.
 
 ## Required owner assets / decisions
 
 - Real, production-scanned garment models or product photography, and final custom tee print/placement specifications.
 - Approved Memory Wall stories/photos and story-release/moderation policy.
-- A source/ownership policy for assigning, reserving, claiming, transferring and retiring physical Memory Tag IDs.
-- Sound effect files and permission/license for them before Step 7.
+- A source/ownership policy for assigning, reserving, printing the one-time claim codes, claiming, transferring and retiring physical Memory Tag IDs.
+- No external sound assets are used; opt-in interface tones are synthesized locally with Web Audio.
 - Commerce/payment/fulfillment credentials and shipping/returns policy before any production checkout claim.
 - Newsletter/email provider, consent copy, unsubscribe and double-opt-in implementation before Step 9.
 - Confirmed product sizes, customizer price, drop dates and official brand assets; replace every `[YOUR ...]` placeholder only with owner-approved values.
 
-## Verification snapshot for Steps 6–7
+## Verification snapshot for Steps 6–8
 
 - `npm run typecheck` — passed.
-- `npm test` — 165 tests across 15 files passed.
+- `npm test` — 170 tests across 16 files passed (Step 8 API/auth/database flows still need integration testing against a configured Supabase project).
 - `npm run build` — passed.
 - `git diff --check` — passed.
 
