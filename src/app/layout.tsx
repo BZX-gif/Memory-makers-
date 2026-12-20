@@ -4,6 +4,7 @@ import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./globals.css";
 import "./cinematic.css";
+import "./memory-home.css";
 import { CartProvider } from "@/context/CartContext";
 import { Header } from "@/components/layout/Header";
 import { CartDrawer } from "@/components/cart/CartDrawer";
@@ -19,7 +20,7 @@ import { siteUrl, storeConfig } from "@/config/store";
 export const metadata: Metadata = {
   ...pageMetadata({
     path: "/",
-    description: `${storeConfig.brandName} — ${storeConfig.tagline} Personalised photo frames and character graphic T-shirts, polos and stand-collar tees. ₹600 per tee, free shipping across India, orders confirmed personally on WhatsApp.`,
+    description: "Memory Makers creates clothing made to hold a lifetime of stories. Every piece has a stitched Memory Tag to keep the moments, people and places that matter.",
     keywords: [
       "Memory Makers",
       "personalised photo frames India",
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
     ],
   }),
   title: {
-    default: `${storeConfig.brandName}® | Where imagination becomes real`,
+    default: "Memory Makers — Made to be remembered",
     template: `%s — ${storeConfig.brandName}`,
   },
   metadataBase: new URL(siteUrl),
@@ -51,8 +52,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#090a08" },
-    { media: "(prefers-color-scheme: dark)", color: "#090a08" },
+    { media: "(prefers-color-scheme: light)", color: "#14110F" },
+    { media: "(prefers-color-scheme: dark)", color: "#14110F" }
   ],
 };
 
