@@ -34,11 +34,14 @@ const signals = [
 export function TrustStrip() {
   return (
     <section aria-label="What you can count on" className="border-b border-ink/15">
-      <ul className="frame grid grid-cols-2 gap-x-6 gap-y-8 py-9 sm:py-11 lg:grid-cols-4">
+      <ul className="frame grid grid-cols-2 gap-3 py-9 sm:gap-4 sm:py-11 lg:grid-cols-4">
         {signals.map((signal) => (
-          <li key={signal.label} className="flex items-start gap-4">
-            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center border border-ink/25">
-              <signal.icon size={16} strokeWidth={1.5} aria-hidden="true" />
+          <li
+            key={signal.label}
+            className="flex items-start gap-3.5 rounded-3xl border border-ink/10 bg-chalk p-4 shadow-soft transition-shadow duration-500 ease-editorial hover:shadow-lift sm:gap-4 sm:p-5"
+          >
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink/20 bg-paper">
+              <signal.icon size={15} strokeWidth={1.5} aria-hidden="true" />
             </span>
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em]">{signal.label}</p>

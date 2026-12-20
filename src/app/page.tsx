@@ -59,13 +59,13 @@ export default function HomePage() {
             <Link href="/journal" className="text-link mt-7">Read the journal <ArrowUpRight size={14} aria-hidden="true" /></Link>
           </Reveal>
           <Reveal className="lg:col-span-5 lg:col-start-8" delay={0.1}>
-            <Link href={`/journal/${latestPost.slug}`} className="group block border-t border-ink/20 pt-6">
+            <Link href={`/journal/${latestPost.slug}`} className="group block rounded-3xl border border-ink/10 bg-chalk p-6 shadow-soft transition-all duration-500 ease-editorial hover:-translate-y-1 hover:shadow-lift sm:p-8">
               <p className="eyebrow text-muted">{latestPost.section} · {latestPost.readMinutes} min read</p>
               <h3 className="mt-4 max-w-[26ch] text-2xl font-semibold uppercase leading-[1.02] tracking-[-0.04em] transition-opacity group-hover:opacity-60 sm:text-3xl">
                 {latestPost.title}
               </h3>
               <p className="mt-4 text-[13px] leading-relaxed text-muted">{latestPost.deck}</p>
-              <span className="mt-5 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em]">
+              <span className="mt-6 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em]">
                 Start reading <ArrowRight size={13} aria-hidden="true" />
               </span>
             </Link>

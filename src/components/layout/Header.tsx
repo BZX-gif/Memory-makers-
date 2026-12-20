@@ -135,7 +135,7 @@ export function Header() {
             <span className="hidden sm:inline">Bag</span>
             <span className="sr-only sm:hidden">Bag</span>
             <ShoppingBag size={18} strokeWidth={1.5} className="sm:hidden" aria-hidden="true" />
-            <span className="inline-flex h-6 min-w-6 items-center justify-center border border-ink px-1 text-[10px] tabular-nums transition-colors group-hover:bg-ink group-hover:text-chalk">
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-ink px-1.5 text-[10px] tabular-nums transition-colors group-hover:bg-ink group-hover:text-chalk">
               {hydrated ? itemCount : 0}
             </span>
             <span className="sr-only">{hydrated && itemCount === 1 ? "item" : "items"} in shopping bag</span>

@@ -26,7 +26,7 @@ export function BrandStatement() {
 export function BrandStory() {
   return (
     <section id="story" className="frame grid py-20 sm:py-28 lg:grid-cols-12 lg:gap-12" aria-labelledby="story-heading">
-      <Reveal className="relative aspect-square overflow-hidden bg-white lg:col-span-7">
+      <Reveal className="relative aspect-square overflow-hidden rounded-3xl bg-white shadow-soft lg:col-span-7">
         <Image
           src={storeConfig.brandImage}
           alt="Supplied MM Wearable logo: black MM monogram above the word Wearable"

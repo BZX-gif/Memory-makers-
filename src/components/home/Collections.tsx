@@ -24,18 +24,20 @@ export function Collections() {
           return (
             <Reveal key={category} delay={index * 0.06}>
               <Link href={`/collections/${getCollectionByCategory(category)?.slug ?? "graphic-tees"}`} className="group block">
-                <div className="relative aspect-[3/4] overflow-hidden bg-stone">
+                <div className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-stone shadow-soft transition-all duration-500 ease-editorial group-hover:-translate-y-1.5 group-hover:shadow-lift">
                   <Image
                     src={product.images[0]}
                     alt={`${category} featuring ${product.name}`}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-contain"
+                    className="object-contain transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
                   />
-                  <span className="absolute right-0 top-0 flex h-12 w-12 items-center justify-center bg-paper transition-colors group-hover:bg-ink group-hover:text-chalk">
-                    <ArrowUpRight size={20} strokeWidth={1.3} aria-hidden="true" />
+                  <span className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-paper text-ink shadow-soft transition-colors group-hover:bg-ink group-hover:text-chalk">
+                    <ArrowUpRight size={19} strokeWidth={1.3} aria-hidden="true" />
                   </span>
-                  <span className="absolute bottom-4 left-4 bg-paper px-2 py-1 text-[9px] font-medium tracking-[0.15em]">0{index + 1}</span>
+                  <span className="absolute bottom-4 left-4 rounded-full bg-paper/95 px-3 py-1.5 text-[9px] font-medium tracking-[0.15em] shadow-soft">
+                    0{index + 1}
+                  </span>
                 </div>
                 <h3 className="mt-5 text-xl font-semibold uppercase tracking-[-0.04em]">{category}</h3>
                 <p className="mt-2 max-w-[28ch] text-xs leading-relaxed text-muted">{categoryDescriptions[category]}</p>

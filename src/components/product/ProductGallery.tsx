@@ -44,7 +44,7 @@ export function ProductGallery({ product, selectedImage, onSelectImage }: Produc
   return (
     <div>
       <div
-        className="group/gallery relative aspect-[3/4] overflow-hidden bg-[#dedbd3]"
+        className="group/gallery relative aspect-[3/4] overflow-hidden rounded-3xl bg-[#dedbd3] shadow-soft"
         onPointerMove={onPointerMove}
         onKeyDown={(event) => {
           if (event.key === "ArrowRight") { event.preventDefault(); step(1); }
@@ -81,7 +81,7 @@ export function ProductGallery({ product, selectedImage, onSelectImage }: Produc
               type="button"
               onClick={() => step(-1)}
               aria-label="Previous photograph"
-              className="absolute left-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-ink/20 bg-paper/90 backdrop-blur transition-colors hover:bg-ink hover:text-chalk"
+              className="absolute left-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-ink/20 bg-paper/90 backdrop-blur transition-colors hover:bg-ink hover:text-chalk"
             >
               <ChevronLeft size={17} strokeWidth={1.6} aria-hidden="true" />
             </button>
@@ -89,14 +89,14 @@ export function ProductGallery({ product, selectedImage, onSelectImage }: Produc
               type="button"
               onClick={() => step(1)}
               aria-label="Next photograph"
-              className="absolute right-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center border border-ink/20 bg-paper/90 backdrop-blur transition-colors hover:bg-ink hover:text-chalk"
+              className="absolute right-2 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-ink/20 bg-paper/90 backdrop-blur transition-colors hover:bg-ink hover:text-chalk"
             >
               <ChevronRight size={17} strokeWidth={1.6} aria-hidden="true" />
             </button>
           </>
         )}
 
-        <span className="pointer-events-none absolute bottom-2 right-2 z-20 flex items-center gap-1.5 border border-ink/15 bg-paper/90 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.14em] text-ink/80 backdrop-blur transition-opacity group-hover/gallery:opacity-100 sm:opacity-0">
+        <span className="pointer-events-none absolute bottom-2 right-2 z-20 flex items-center gap-1.5 rounded-full border border-ink/15 bg-paper/90 px-3 py-1.5 text-[8px] font-semibold uppercase tracking-[0.14em] text-ink/80 backdrop-blur transition-opacity group-hover/gallery:opacity-100 sm:opacity-0">
           {zoomed ? <ZoomOut size={11} aria-hidden="true" /> : <ZoomIn size={11} aria-hidden="true" />}
           {zoomed ? "Tap to reset" : "Tap to zoom"}
         </span>
@@ -111,7 +111,7 @@ export function ProductGallery({ product, selectedImage, onSelectImage }: Produc
                 type="button"
                 key={source}
                 onClick={() => onSelectImage(index)}
-                className={`relative aspect-[3/4] border-2 transition-opacity ${selectedImage === index ? "border-ink" : "border-transparent hover:opacity-70"}`}
+                className={`relative aspect-[3/4] overflow-hidden rounded-xl border-2 transition-opacity ${selectedImage === index ? "border-ink" : "border-transparent hover:opacity-70"}`}
                 aria-label={`View image ${index + 1}${color ? `: ${color.name}` : ""}`}
                 aria-pressed={selectedImage === index}
               >
