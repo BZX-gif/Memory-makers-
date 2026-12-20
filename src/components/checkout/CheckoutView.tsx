@@ -208,7 +208,7 @@ export function CheckoutView() {
           <p className="mt-4 flex items-start justify-center gap-2 text-center text-[9px] uppercase leading-relaxed tracking-[0.1em] text-muted"><LockKeyhole size={12} className="shrink-0" /> Details stay in your browser and in the message you choose to send.</p>
         </form>
 
-        <aside className="order-1 h-fit bg-chalk p-6 sm:p-8 lg:sticky lg:top-36 lg:order-2 lg:col-span-5" aria-labelledby="checkout-summary">
+        <aside className="order-1 h-fit border border-ink/10 bg-chalk p-6 sm:p-8 lg:sticky lg:top-36 lg:order-2 lg:col-span-5" aria-labelledby="checkout-summary">
           <div className="flex items-center justify-between gap-4 border-b border-ink/15 pb-5">
             <h2 id="checkout-summary" className="text-xl font-semibold uppercase tracking-[-0.035em]">Your request</h2>
             <span className="eyebrow text-muted">{checkoutItems.reduce((sum, item) => sum + item.quantity, 0)} items</span>
