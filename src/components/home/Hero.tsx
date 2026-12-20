@@ -1,16 +1,10 @@
 "use client";
 
-import type { PointerEvent as ReactPointerEvent } from "react";
 import { useMemo, useState } from "react";
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Check, Plus, ShoppingBag, Sparkles, X } from "lucide-react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { featuredProducts } from "@/data/products";
@@ -20,22 +14,39 @@ import { BUNDLE_DISCOUNT, BUNDLE_QUANTITY, ORIGINAL_UNIT_PRICE, UNIT_PRICE } fro
 import { productDisplayTitle } from "@/lib/seo";
 import { cn, formatINR } from "@/lib/utils";
 import type { Product } from "@/types";
+import type { StagePiece } from "./Stage3D";
 
 /**
- * The look studio: an animated 3D stage of AI styling previews — models
- * wearing the pieces — that tilt and shift with the pointer, rise into place
- * on load and idle-float above a receding floor. Tapping a model builds the
- * look in the floating panel beside it.
+ * The look studio: a pure-WebGL stage where AI styling previews rotate
+ * through a front spotlight like a private fashion show. The floating glass
+ * panel gathers the selection with sizes, the subtotal and the real bundle
+ * rule before anything reaches the bag.
  *
- * Honesty rules: the stage images are AI-generated previews (labelled as
- * such); galleries, the bag and WhatsApp messages keep the real garment
+ * Honesty rules: stage images are AI-generated previews (labelled as such);
+ * the panel, galleries, bag and WhatsApp messages keep the real garment
  * photographs. Every money figure comes from the shared pricing module.
  */
 
-const stagePieces = featuredProducts.filter((product) => product.category !== "Photo Frames");
+function StageSkeleton() {
+  return (
+    <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+      <div className="flex flex-col items-center gap-4">
+        <span className="relative flex h-16 w-16 items-center justify-center">
+          <span className="absolute inset-0 animate-ping rounded-full border border-gold/40" />
+          <span className="h-8 w-8 rounded-full border border-gold/70 bg-gold/20" />
+        </span>
+        <p className="text-[9px] uppercase tracking-[0.28em] text-gold-light/80">Setting the stage…</p>
+      </div>
+    </div>
+  );
+}
 
-/** The two centre models sit closer to the viewer for real stage depth. */
-const DEPTHS = [0, 46, 46, 0];
+const Stage3D = dynamic(() => import("./Stage3D"), {
+  ssr: false,
+  loading: () => <StageSkeleton />,
+});
+
+const stagePieces = featuredProducts.filter((product) => product.category !== "Photo Frames");
 
 function defaultSizeFor(product: Product) {
   const options = getSizeOptions(product);
@@ -57,29 +68,17 @@ export function Hero() {
   const { addItem, openDrawer } = useCart();
   const [selection, setSelection] = useState<Record<string, string>>(initialSelection);
   const [addFeedback, setAddFeedback] = useState("");
+  const [frontRequest, setFrontRequest] = useState<{ id: string; nonce: number } | null>(null);
 
-  /* ---- Pointer-driven 3D: springs keep every reaction soft and weighty. ---- */
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const smoothX = useSpring(pointerX, { stiffness: 46, damping: 15, mass: 0.55 });
-  const smoothY = useSpring(pointerY, { stiffness: 46, damping: 15, mass: 0.55 });
-
-  const stageRotateY = useTransform(smoothX, [-0.5, 0.5], [9, -9]);
-  const stageRotateX = useTransform(smoothY, [-0.5, 0.5], [-5, 5]);
-  const stageShiftX = useTransform(smoothX, [-0.5, 0.5], [-14, 14]);
-  const panelShiftX = useTransform(smoothX, [-0.5, 0.5], [15, -15]);
-  const panelShiftY = useTransform(smoothY, [-0.5, 0.5], [9, -9]);
-
-  const trackPointer = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (reduceMotion || event.pointerType !== "mouse") return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    pointerX.set((event.clientX - rect.left) / rect.width - 0.5);
-    pointerY.set((event.clientY - rect.top) / rect.height - 0.5);
-  };
-  const releasePointer = () => {
-    pointerX.set(0);
-    pointerY.set(0);
-  };
+  const stageData = useMemo<StagePiece[]>(
+    () =>
+      stagePieces.map((piece) => ({
+        id: piece.id,
+        title: productDisplayTitle(piece),
+        image: lookImageFor(piece.id, piece.images[0]),
+      })),
+    [],
+  );
 
   const selectedPieces = useMemo(
     () => stagePieces.filter((piece) => Boolean(selection[piece.id])),
@@ -94,6 +93,10 @@ export function Hero() {
     animate: { opacity: 1, y: 0 },
     transition: { duration: 0.8, delay, ease: [0.22, 1, 0.36, 1] as const },
   });
+
+  const requestFront = (id: string) => {
+    setFrontRequest((current) => ({ id, nonce: (current?.nonce ?? 0) + 1 }));
+  };
 
   const togglePiece = (productId: string) => {
     setAddFeedback("");
@@ -124,28 +127,42 @@ export function Hero() {
   };
 
   return (
-    <section className="overflow-x-clip border-b border-ink/15" aria-labelledby="hero-heading">
-      <div className="frame pb-14 pt-9 sm:pb-16 sm:pt-11 lg:pb-20 lg:pt-14">
+    <section className="relative overflow-x-clip border-b border-white/10 bg-obsidian text-ivory" aria-labelledby="hero-heading">
+      {/* Champagne hairline + ambient stage glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(115%_75%_at_50%_-5%,rgba(201,160,90,0.17),transparent_55%),radial-gradient(90%_55%_at_50%_110%,rgba(154,119,56,0.13),transparent_65%)]"
+      />
+
+      <div className="relative frame pb-14 pt-9 sm:pb-16 sm:pt-11 lg:pb-20 lg:pt-14">
         {/* Headline row */}
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-6">
           <motion.div {...enter(0)} className="lg:col-span-7">
-            <p className="eyebrow text-muted">MM / The look studio</p>
+            <p className="eyebrow text-gold-light/90">MM / The look studio</p>
             <h1
               id="hero-heading"
-              className="mt-5 text-[clamp(3.1rem,7.2vw,6.75rem)] font-black uppercase leading-[0.86] tracking-tightest"
+              className="mt-5 text-[clamp(3.1rem,7.2vw,6.75rem)] font-black uppercase leading-[0.86] tracking-tightest text-ivory"
             >
-              Try the <span className="font-serif font-normal italic tracking-[-0.045em]">look.</span>
+              Try the{" "}
+              <span className="bg-gradient-to-r from-[#f2ddaf] via-[#e0c287] to-[#b38a4a] bg-clip-text font-serif italic tracking-[-0.045em] text-transparent">
+                look.
+              </span>
             </h1>
-            <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-muted sm:text-base">
-              See the pieces on, tap the models you love, and send the whole set in one WhatsApp
-              request — {formatINR(UNIT_PRICE)} a tee, free shipping, confirmed by a person.
+            <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-[#a9a094] sm:text-base">
+              The collection, in motion. Watch the looks circle the stage, tap the models you love,
+              and send the whole set in one WhatsApp request — {formatINR(UNIT_PRICE)} a tee, free
+              shipping, confirmed by a person.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-5">
-              <Link href="/shop" className="button-dark group">
+              <Link href="/shop" className="button-gold group">
                 Shop all pieces{" "}
                 <ArrowRight size={16} strokeWidth={1.5} className="transition-transform group-hover:translate-x-1" />
               </Link>
-              <Link href="/frames" className="text-link">
+              <Link href="/frames" className="text-link text-ivory/85">
                 Explore memory frames <ArrowUpRight size={14} strokeWidth={1.5} />
               </Link>
             </div>
@@ -155,7 +172,7 @@ export function Hero() {
             {FACT_PILLS.map((fact) => (
               <span
                 key={fact}
-                className="rounded-full border border-ink/15 bg-chalk px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] shadow-soft"
+                className="rounded-full border border-gold/30 bg-white/[0.05] px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#d9cfbc] backdrop-blur-sm"
               >
                 {fact}
               </span>
@@ -163,141 +180,110 @@ export function Hero() {
           </motion.div>
         </div>
 
-        {/* 3D stage + floating panel — both react to the pointer together. */}
-        <div
-          className="mt-11 grid gap-8 lg:mt-14 lg:grid-cols-12 lg:gap-6"
-          onPointerMove={trackPointer}
-          onPointerLeave={releasePointer}
-        >
-          <div className="relative lg:col-span-8 xl:col-span-9">
-            <div className="relative [perspective:1500px]">
-              {/* Receding floor plane */}
+        {/* Pure-3D stage + floating glass panel */}
+        <div className="mt-11 grid gap-8 lg:mt-14 lg:grid-cols-12 lg:gap-6">
+          <div className="lg:col-span-8 xl:col-span-9">
+            <div className="relative h-[440px] overflow-hidden rounded-[2rem] border border-white/10 bg-[linear-gradient(180deg,#111116_0%,#0a0a0d_100%)] shadow-[0_60px_120px_-50px_rgba(0,0,0,0.95)] sm:h-[520px] lg:h-[600px]">
+              <Stage3D
+                pieces={stageData}
+                selectedIds={Object.keys(selection)}
+                requestedFrontId={frontRequest?.id ?? null}
+                frontNonce={frontRequest?.nonce ?? 0}
+                onSelect={togglePiece}
+                reduceMotion={Boolean(reduceMotion)}
+              />
+              {/* Stage chrome */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-[-14%] bottom-0 h-48 origin-bottom rounded-[3rem] bg-gradient-to-t from-[#e1ddd0] via-[#eae7dc] to-transparent [transform:rotateX(63deg)]"
+                className="pointer-events-none absolute inset-0 z-10 rounded-[2rem] shadow-[inset_0_0_130px_rgba(0,0,0,0.6)]"
               />
-
-              <motion.ul
-                style={{
-                  rotateY: stageRotateY,
-                  rotateX: stageRotateX,
-                  x: stageShiftX,
-                  transformStyle: "preserve-3d",
-                }}
-                className="relative flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-3 no-scrollbar sm:gap-4 lg:grid lg:grid-cols-4 lg:overflow-visible"
-              >
-                {stagePieces.map((piece, index) => {
-                  const selected = Boolean(selection[piece.id]);
-                  const title = productDisplayTitle(piece);
-                  const lookImage = lookImageFor(piece.id, piece.images[0]);
-                  return (
-                    <li
-                      key={piece.id}
-                      style={{ transform: `translateZ(${DEPTHS[index] ?? 0}px)` }}
-                      className="w-[54vw] shrink-0 snap-center sm:w-[34vw] lg:w-auto"
-                    >
-                      <motion.div
-                        initial={reduceMotion ? false : { opacity: 0, y: 54, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ duration: 0.9, delay: 0.15 + index * 0.11, ease: [0.22, 1, 0.36, 1] }}
-                      >
-                        {/* Idle float — each model breathes on its own beat. */}
-                        <motion.div
-                          animate={reduceMotion ? undefined : { y: [0, -7, 0] }}
-                          transition={{
-                            duration: 5.2,
-                            repeat: Infinity,
-                            ease: "easeInOut",
-                            delay: index * 0.65,
-                          }}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => togglePiece(piece.id)}
-                            aria-pressed={selected}
-                            className={cn(
-                              "group block w-full rounded-[1.75rem] bg-chalk p-2 text-left transition-all duration-500 ease-editorial",
-                              selected
-                                ? "-translate-y-2.5 shadow-lift ring-2 ring-ink"
-                                : "shadow-soft hover:-translate-y-1.5 hover:shadow-lift",
-                            )}
-                          >
-                            <span className="sr-only">
-                              {selected
-                                ? `Remove ${title} from your look`
-                                : `Add ${title} to your look`}
-                            </span>
-                            <span className="relative block aspect-[2/3] overflow-hidden rounded-2xl bg-stone/40">
-                              <Image
-                                src={lookImage}
-                                alt={`AI styling preview of a model wearing the ${title} — generated image; the actual garment photograph is in the product gallery`}
-                                fill
-                                priority={index < 2}
-                                sizes="(max-width: 640px) 54vw, (max-width: 1024px) 34vw, 23vw"
-                                className="object-cover transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
-                              />
-                              <span
-                                aria-hidden="true"
-                                className="absolute left-2 top-2 rounded-full bg-ink/60 px-2.5 py-1 text-[7px] font-semibold uppercase tracking-[0.16em] text-chalk backdrop-blur-sm"
-                              >
-                                AI look preview
-                              </span>
-                              <span
-                                aria-hidden="true"
-                                className={cn(
-                                  "absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full border transition-all duration-300",
-                                  selected
-                                    ? "scale-100 border-ink bg-ink text-chalk"
-                                    : "scale-90 border-ink/15 bg-chalk/90 text-transparent",
-                                )}
-                              >
-                                <Check size={13} strokeWidth={2.6} />
-                              </span>
-                            </span>
-                            <span className="mt-2.5 flex items-baseline justify-between gap-2 px-1.5 pb-0.5">
-                              <span className="truncate text-[10px] font-semibold uppercase tracking-[0.03em]">
-                                {title}
-                              </span>
-                              <span className="shrink-0 text-[10px] font-medium tabular-nums text-muted">
-                                {formatINR(UNIT_PRICE)}
-                              </span>
-                            </span>
-                          </button>
-                          {/* Contact shadow on the stage floor */}
-                          <span
-                            aria-hidden="true"
-                            className={cn(
-                              "mx-auto mt-3 block h-3 w-[82%] rounded-[50%] blur-md transition-all duration-500",
-                              selected ? "bg-ink/25" : "bg-ink/10",
-                            )}
-                          />
-                        </motion.div>
-                      </motion.div>
-                    </li>
-                  );
-                })}
-              </motion.ul>
+              <span className="pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-2 rounded-full border border-white/10 bg-black/45 px-3 py-1.5 text-[8.5px] font-semibold uppercase tracking-[0.2em] text-gold-light backdrop-blur-sm">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-gold" />
+                The look stage
+              </span>
+              <span className="pointer-events-none absolute right-4 top-4 z-10 rounded-full border border-white/10 bg-black/45 px-3 py-1.5 text-[8.5px] font-semibold uppercase tracking-[0.2em] text-[#a39a8b] backdrop-blur-sm">
+                01 — 0{stagePieces.length}
+              </span>
             </div>
 
-            <p className="relative mt-1 text-center text-[9px] uppercase tracking-[0.16em] text-muted lg:text-left">
-              Tap a model to add the piece · AI styling preview, real garment photos in the gallery
+            {/* Quick-select chips: real garment thumbnails, accessible controls */}
+            <div className="mt-3 flex gap-2 overflow-x-auto px-0.5 pb-1 no-scrollbar">
+              {stagePieces.map((piece, index) => {
+                const selected = Boolean(selection[piece.id]);
+                const title = productDisplayTitle(piece);
+                return (
+                  <button
+                    key={piece.id}
+                    type="button"
+                    onClick={() => {
+                      togglePiece(piece.id);
+                      requestFront(piece.id);
+                    }}
+                    aria-pressed={selected}
+                    className={cn(
+                      "flex min-w-[152px] flex-1 items-center gap-2.5 rounded-2xl border p-2 pr-3 text-left transition-all duration-300",
+                      selected
+                        ? "border-gold/60 bg-gold/10 shadow-[0_0_30px_-14px_rgba(201,160,90,0.9)]"
+                        : "border-white/10 bg-white/[0.04] hover:border-white/30 hover:bg-white/[0.08]",
+                    )}
+                  >
+                    <span className="relative block h-11 w-9 shrink-0 overflow-hidden rounded-lg bg-white/10">
+                      {/* Real garment photograph on the chip — never the AI preview. */}
+                      <Image
+                        src={piece.images[0]}
+                        alt=""
+                        fill
+                        sizes="36px"
+                        className="object-cover"
+                      />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className={cn(
+                          "block truncate text-[10px] font-semibold uppercase tracking-[0.03em]",
+                          selected ? "text-gold-light" : "text-ivory/90",
+                        )}
+                      >
+                        {title}
+                      </span>
+                      <span className="mt-0.5 block text-[9.5px] tabular-nums text-[#8b8377]">
+                        {formatINR(UNIT_PRICE)}
+                      </span>
+                    </span>
+                    <span
+                      className={cn(
+                        "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-all",
+                        selected ? "border-gold bg-gold text-[#17140d]" : "border-white/20",
+                      )}
+                    >
+                      {selected ? (
+                        <Check size={11} strokeWidth={3} aria-hidden="true" />
+                      ) : (
+                        <span className="text-[8px] font-semibold text-[#8b8377]" aria-hidden="true">
+                          0{index + 1}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="mt-2 text-center text-[9px] uppercase tracking-[0.16em] text-[#8b8377] lg:text-left">
+              Select on stage or below · AI styling previews, real garment photos in each gallery
             </p>
           </div>
 
-          {/* Floating "your look" panel, counter-shifting against the stage. */}
-          <motion.div
-            {...enter(0.32)}
-            className="lg:col-span-4 lg:self-start xl:col-span-3"
-          >
-            <motion.aside
-              style={{ x: panelShiftX, y: panelShiftY }}
+          {/* Floating "your look" glass panel */}
+          <motion.div {...enter(0.32)} className="lg:col-span-4 lg:self-start xl:col-span-3">
+            <aside
               aria-label="Your look"
-              className="flex flex-col rounded-3xl border border-ink/10 bg-chalk p-5 shadow-float"
+              className="flex flex-col rounded-3xl border border-white/10 bg-black/55 p-5 shadow-[0_50px_110px_-45px_rgba(0,0,0,0.95)] backdrop-blur-2xl"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="eyebrow text-muted">Your look</p>
-                  <p className="mt-1.5 text-[11px] tabular-nums text-muted" aria-live="polite">
+                  <p className="eyebrow text-gold-light">Your look</p>
+                  <p className="mt-1.5 text-[11px] tabular-nums text-warm" aria-live="polite">
                     {teeCount} {teeCount === 1 ? "piece" : "pieces"} selected
                   </p>
                 </div>
@@ -305,7 +291,7 @@ export function Hero() {
                   <button
                     type="button"
                     onClick={() => setSelection({})}
-                    className="text-[10px] uppercase tracking-[0.12em] text-muted underline-offset-4 transition-colors hover:text-ink hover:underline"
+                    className="text-[10px] uppercase tracking-[0.12em] text-warm underline-offset-4 transition-colors hover:text-gold-light hover:underline"
                   >
                     Clear
                   </button>
@@ -314,12 +300,12 @@ export function Hero() {
 
               <div className="mt-4 flex-1">
                 {teeCount === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-ink/20 px-4 py-7 text-center">
-                    <Plus size={18} strokeWidth={1.5} className="mx-auto text-muted" aria-hidden="true" />
-                    <p className="mt-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+                  <div className="rounded-2xl border border-dashed border-white/15 px-4 py-7 text-center">
+                    <Plus size={18} strokeWidth={1.5} className="mx-auto text-warm" aria-hidden="true" />
+                    <p className="mt-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-warm">
                       Your look is empty
                     </p>
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-muted/80">
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-[#8b8377]">
                       Tap a model on the stage to start building.
                     </p>
                   </div>
@@ -328,8 +314,8 @@ export function Hero() {
                     {selectedPieces.map((piece) => {
                       const title = productDisplayTitle(piece);
                       return (
-                        <li key={piece.id} className="flex gap-3 rounded-2xl bg-paper/70 p-2.5 ring-1 ring-ink/5">
-                          <span className="relative block h-16 w-14 shrink-0 overflow-hidden rounded-xl bg-stone/50">
+                        <li key={piece.id} className="flex gap-3 rounded-2xl bg-white/[0.05] p-2.5 ring-1 ring-white/10">
+                          <span className="relative block h-16 w-14 shrink-0 overflow-hidden rounded-xl bg-white/10">
                             {/* Real garment photograph — never the AI preview. */}
                             <Image
                               src={piece.images[0]}
@@ -342,17 +328,17 @@ export function Hero() {
                           </span>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-start justify-between gap-2">
-                              <p className="truncate text-[11px] font-semibold uppercase leading-tight">{title}</p>
+                              <p className="truncate text-[11px] font-semibold uppercase leading-tight text-ivory">{title}</p>
                               <button
                                 type="button"
                                 onClick={() => togglePiece(piece.id)}
                                 aria-label={`Remove ${title} from your look`}
-                                className="-mr-1 -mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-ink hover:text-chalk"
+                                className="-mr-1 -mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-warm transition-colors hover:bg-gold hover:text-obsidian"
                               >
                                 <X size={13} strokeWidth={1.8} />
                               </button>
                             </div>
-                            <p className="mt-1 text-[11px] tabular-nums text-muted">{formatINR(UNIT_PRICE)}</p>
+                            <p className="mt-1 text-[11px] tabular-nums text-warm">{formatINR(UNIT_PRICE)}</p>
                             <div className="mt-1.5 flex flex-wrap gap-1">
                               {getSizeOptions(piece).map((size) => {
                                 const active = selection[piece.id] === size;
@@ -366,8 +352,8 @@ export function Hero() {
                                     className={cn(
                                       "h-5 min-w-[22px] rounded-full border px-1.5 text-[9px] font-semibold transition-colors",
                                       active
-                                        ? "border-ink bg-ink text-chalk"
-                                        : "border-ink/20 text-muted hover:border-ink/60 hover:text-ink",
+                                        ? "border-gold bg-gold text-[#17140d]"
+                                        : "border-white/15 text-warm hover:border-gold/60 hover:text-ivory",
                                     )}
                                   >
                                     {size}
@@ -388,8 +374,8 @@ export function Hero() {
                   className={cn(
                     "mt-4 flex items-center gap-2 rounded-full px-3.5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.1em]",
                     remainingForBundle === 0
-                      ? "bg-ink text-chalk"
-                      : "border border-ink/15 bg-paper text-muted",
+                      ? "bg-gradient-to-r from-gold-light to-[#c2954f] text-[#17140d]"
+                      : "border border-gold/25 bg-white/[0.05] text-warm",
                   )}
                 >
                   <Sparkles size={12} strokeWidth={1.8} aria-hidden="true" />
@@ -399,23 +385,23 @@ export function Hero() {
                 </p>
               )}
 
-              <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-ink/10 pt-4">
+              <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-white/10 pt-4">
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.14em] text-muted">Subtotal · Free shipping</p>
+                  <p className="text-[10px] uppercase tracking-[0.14em] text-[#8b8377]">Subtotal · Free shipping</p>
                   {teeCount > 0 && (
-                    <p className="mt-0.5 text-[11px] tabular-nums text-muted line-through">
+                    <p className="mt-0.5 text-[11px] tabular-nums text-[#6f685d] line-through">
                       {formatINR(teeCount * ORIGINAL_UNIT_PRICE)}
                     </p>
                   )}
                 </div>
-                <p className="text-xl font-semibold tabular-nums">{formatINR(subtotal)}</p>
+                <p className="text-xl font-semibold tabular-nums text-ivory">{formatINR(subtotal)}</p>
               </div>
 
               <button
                 type="button"
                 onClick={addLook}
                 disabled={teeCount === 0}
-                className="button-dark group mt-4 w-full"
+                className="button-gold group mt-4 w-full"
               >
                 <ShoppingBag size={15} strokeWidth={1.6} aria-hidden="true" />
                 Get the full look
@@ -423,16 +409,16 @@ export function Hero() {
               </button>
 
               {addFeedback && (
-                <p role="status" className="mt-2.5 text-center text-[10px] font-medium leading-relaxed text-[#a03a2e]">
+                <p role="status" className="mt-2.5 text-center text-[10px] font-medium leading-relaxed text-[#e08a76]">
                   {addFeedback}
                 </p>
               )}
 
-              <p className="mt-3 text-center text-[10px] leading-relaxed text-muted">
+              <p className="mt-3 text-center text-[10px] leading-relaxed text-[#8b8377]">
                 Stage models are AI previews — actual garment photos, sizes and details live in each
                 gallery. Sizes are requests, confirmed on WhatsApp.
               </p>
-            </motion.aside>
+            </aside>
           </motion.div>
         </div>
       </div>
