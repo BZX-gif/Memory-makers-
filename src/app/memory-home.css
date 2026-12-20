@@ -513,3 +513,4 @@ body:has(.memory-home) main { animation:none !important; }
 .memory-footer .newsletter-signup { flex:0 0 100%; width:100%; border-bottom:1px solid var(--line); }
 .memory-footer .newsletter-signup p { display:block; align-items:initial; gap:0; }
 .memory-footer .newsletter-kicker { margin-bottom:10px; color:var(--lime); }
+.wall-demo-badge { position:absolute; top:7px; left:7px; z-index:2; max-width:calc(100% - 14px); border:1px solid #F3EBDD88; padding:4px 6px; background:#14110Fdd; color:#F3EBDD; font:700 7px/1.1 'Space Grotesk',sans-serif; letter-spacing:.06em; }
