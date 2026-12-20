@@ -48,9 +48,11 @@ export function OrderSteps({ tone = "light" }: { tone?: "light" | "dark" }) {
 
         <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
           {steps.map((step, index) => (
-            <li key={step.title} className={`relative border-t pt-7 ${dark ? "border-chalk/20" : "border-ink/20"}`}>
+            <li key={step.title} className={`relative rounded-3xl border p-6 sm:p-7 ${dark ? "border-chalk/15 bg-chalk/5" : "border-ink/10 bg-chalk shadow-soft"}`}>
               <div className="flex items-center justify-between">
-                <step.icon size={22} strokeWidth={1.3} aria-hidden="true" />
+                <span className={`flex h-11 w-11 items-center justify-center rounded-full border ${dark ? "border-chalk/25" : "border-ink/15 bg-paper"}`}>
+                  <step.icon size={18} strokeWidth={1.4} aria-hidden="true" />
+                </span>
                 <span className={`text-[10px] tabular-nums ${dark ? "text-chalk/45" : "text-muted"}`}>0{index + 1}</span>
               </div>
               <h3 className="mt-5 text-lg font-semibold uppercase tracking-[-0.03em]">{step.title}</h3>

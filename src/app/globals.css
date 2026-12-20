@@ -76,11 +76,16 @@ img {
   }
 
   .button-dark {
-    @apply inline-flex min-h-12 items-center justify-center gap-3 border border-ink bg-ink px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-chalk transition-colors duration-300 hover:bg-transparent hover:text-ink disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-ink bg-ink px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-chalk shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:bg-transparent hover:text-ink hover:shadow-lift disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-soft;
   }
 
   .button-light {
-    @apply inline-flex min-h-12 items-center justify-center gap-3 border border-ink bg-transparent px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink transition-colors duration-300 hover:bg-ink hover:text-chalk disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-ink bg-transparent px-7 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink transition-all duration-300 hover:-translate-y-0.5 hover:bg-ink hover:text-chalk hover:shadow-lift disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0 disabled:hover:shadow-none;
+  }
+
+  /* Floating surface for panels and cards — the soft, layered depth of the redesign. */
+  .surface {
+    @apply rounded-3xl border border-ink/10 bg-chalk shadow-soft;
   }
 
   .text-link {
@@ -92,7 +97,7 @@ img {
   }
 
   .text-field {
-    @apply min-h-12 w-full rounded-none border border-ink/25 bg-chalk px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-ink disabled:opacity-60;
+    @apply min-h-12 w-full rounded-xl border border-ink/25 bg-chalk px-4 py-3 text-sm text-ink outline-none transition-colors placeholder:text-muted focus:border-ink disabled:opacity-60;
   }
 }
 

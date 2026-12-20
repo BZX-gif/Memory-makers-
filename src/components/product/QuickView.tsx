@@ -111,7 +111,7 @@ export function QuickView({ product }: { product: Product }) {
               role="dialog"
               aria-modal="true"
               aria-labelledby={`quick-view-${product.id}`}
-              className="relative z-10 max-h-[92svh] w-full max-w-3xl overflow-y-auto border border-ink/20 bg-paper shadow-[0_40px_120px_-40px_rgba(17,17,15,0.65)]"
+              className="relative z-10 max-h-[92svh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-ink/20 bg-paper shadow-[0_40px_120px_-40px_rgba(17,17,15,0.65)]"
               initial={reduceMotion ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18 }}

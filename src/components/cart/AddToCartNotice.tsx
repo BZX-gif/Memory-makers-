@@ -48,7 +48,7 @@ export function AddToCartNotice() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.99 }}
             transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto w-full max-w-sm border border-ink/20 bg-paper/98 p-5 shadow-[0_28px_70px_-38px_rgba(17,17,15,0.55)] backdrop-blur-sm sm:p-6"
+            className="pointer-events-auto w-full max-w-sm rounded-3xl border border-ink/20 bg-paper/98 p-5 shadow-[0_28px_70px_-38px_rgba(17,17,15,0.55)] backdrop-blur-sm sm:p-6"
             aria-label="Added to bag"
             role="status"
           >

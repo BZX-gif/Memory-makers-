@@ -21,8 +21,8 @@ export function FrameSpotlight({ standalone = false }: { standalone?: boolean })
         </div>
         <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-16">
           <Reveal className="relative lg:col-span-6">
-            <div className="relative overflow-hidden bg-[#d7c6b7] p-3 sm:p-5">
-              <div className="relative aspect-[4/5] overflow-hidden bg-[#d6c4b5]">
+            <div className="relative overflow-hidden rounded-3xl bg-[#d7c6b7] p-3 shadow-[0_44px_88px_-40px_rgba(40,30,26,0.45)] sm:p-5">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#d6c4b5]">
                 <Image src={product.images[0]} alt="Example personalised couple photo frame with names and date" fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-contain" priority={standalone} />
               </div>
               <div className="flex items-center justify-between gap-3 pt-4 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#72594b]">
