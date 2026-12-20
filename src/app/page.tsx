@@ -2,6 +2,7 @@ import Link from "next/link";
 import { MotionFoundation } from "@/components/home/MotionFoundation";
 import { TeeIllustration } from "@/components/home/TeeIllustration";
 import { InteractiveHeroTee } from "@/components/home/InteractiveHeroTee";
+import { PinnedTagScene } from "@/components/home/PinnedTagScene";
 
 const chapters = [
   { number: "CHAPTER 1", title: "First Days", description: "Tees and hoodies for beginnings.", fill: "#14110F", bg: "#D9F24A", rotate: "-1deg" },
@@ -42,6 +43,7 @@ export default function HomePage() {
         </div><div className="sprockets" aria-hidden="true" /></div>
       </section>
       <section className="collections-section" id="collections"><div className="collections-head"><h2>Three chapters</h2><p>Each collection is a chapter of a life.<br />[YOUR DROP DATES]</p></div><div className="chapter-grid">{chapters.map((chapter) => <article className="chapter-card" key={chapter.number} style={{ backgroundColor: chapter.bg }}><p className="chapter-number">{chapter.number}</p><TeeIllustration fill={chapter.fill} className="chapter-tee" /><div className="chapter-copy"><h3>{chapter.title}</h3><p>{chapter.description}</p><span>[YOUR PRICE]</span></div></article>)}</div></section>
+      <PinnedTagScene />
       <section className="tag-panel" id="tag"><div className="tag-copy"><p className="tag-eyebrow">THE MEMORY TAG</p><h2>A label that holds a lifetime.</h2><p>Tap your phone to the tag. Add a photo, a voice note, a date. Pass the garment on and the next owner inherits the whole story.</p></div><div className="phone" aria-label="A preview of a Memory Tag story"><div className="phone-screen"><p className="phone-title">No. 0001 · the green jacket</p><div className="phone-photo"><span>1998</span></div><p className="phone-story">Dad wore it to my first day. [YOUR STORY]</p><div className="progress-track"><span /></div><p className="voice-note">Voice note · 0:42</p></div></div></section>
       <section className="closing-cta"><h2>What will you <span>make</span><br className="desktop-break" /> them remember?</h2><a href="#collections" className="pill-button cream-button">Start your story</a></section>
     </div>
