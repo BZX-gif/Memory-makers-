@@ -8,7 +8,7 @@ export default function HomePage() {
   const edit = featuredProducts.filter((product) => product.category !== "Photo Frames").slice(0, 4);
   return <div className="maison">
     <section className="maison-hero">
-      <Image src="/images/luxury-editorial.jpg" alt="" fill priority sizes="100vw" className="maison-hero-image" />
+      <Image src="/images/luxury-editorial-sabo.jpg" alt="" fill priority sizes="100vw" className="maison-hero-image" />
       <div className="maison-hero-shade" />
       <div className="maison-hero-main">
         <div className="hero-overline"><span className="tiny-diamond">✳</span> THE ART OF BEING YOU <span className="overline-rule" /> EST. FOR THE MOMENTS</div>
