@@ -9,7 +9,7 @@ export function GrainOverlay() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-[90] opacity-[0.05] mix-blend-multiply motion-reduce:opacity-[0.03]"
+      className="global-grain-overlay pointer-events-none fixed inset-0 z-[90] opacity-[0.05] mix-blend-multiply motion-reduce:opacity-[0.03]"
       style={{
         backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(GRAIN_SVG)}")`,
         backgroundSize: "180px 180px",

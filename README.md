@@ -1,5 +1,27 @@
 # MEMORY MAKERS
 
+## Memory Makers homepage
+
+The root route (`/`) is a responsive, accessible editorial homepage for Memory Makers, featuring the animated Memory Tag tee, film-strip story, collection chapters, and phone-story mockup. Its decorative artwork is inline SVG/CSS; the requested Fraunces, Space Grotesk, and Caveat families are loaded from Google Fonts. The existing commerce routes remain available alongside the new homepage.
+
+### Run locally
+
+Requirements: Node.js 22.12+ and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000`. For a production build, run `npm run build` followed by `npm start`. Run `npm run typecheck` and `npm test` to check the project.
+
+### Assets to supply later
+
+- Real product / collection photographs (the cards and memory moments currently use the specified illustrative color blocks and SVG tee).
+- Final brand logo artwork (the current wordmark is live text).
+- Confirmed drop dates, collection prices, and the real story text replacing the `[YOUR ...]` placeholders.
+- Official Instagram handle and contact email.
+
 **WEAR YOUR MEMORIES.** A premium, responsive streetwear storefront built with Next.js, TypeScript and Tailwind CSS. It runs without a database, authentication, paid APIs or a payment gateway. Customers prepare an itemised order request and choose to send it themselves in WhatsApp.
 
 > **Launch status:** pricing, cart and checkout are implemented and production-buildable. Every tee sells for **₹600** (MRP ₹1,200) with **free shipping**, and **4+ tees unlock one ₹600 discount per order**. The catalogue has 13 garment designs from 14 supplied photos; the fifteenth image is the supplied logo. Official names, fabric specifications and stocked sizes still need owner confirmation. Stock counts are manual catalogue values, not live warehouse inventory. The business WhatsApp number is configured in `src/config/store.ts` (`+91 81284 64638`).

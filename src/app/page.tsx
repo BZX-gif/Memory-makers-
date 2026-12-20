@@ -1,98 +1,61 @@
-import { ArrowDown, ArrowUpRight } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
-import { FilmReel } from "@/components/home/FilmReel";
-import { Reveal } from "@/components/ui/Reveal";
-import { featuredProducts, products } from "@/data/products";
-import { getCollectionByCategory } from "@/data/collections";
-import { PRODUCT_CATEGORIES } from "@/types";
-import { productDisplayTitle } from "@/lib/seo";
-import { formatINR } from "@/lib/utils";
 
-const garments = products.filter((product) => product.category !== "Photo Frames");
-const edit = featuredProducts.filter((product) => product.category !== "Photo Frames").slice(0, 4);
-const film = [
-  { src: "/images/mm-campaign-walker.jpg", label: "The imagined silhouette" },
-  { src: "/images/mm-campaign-duo.jpg", label: "A dialogue in shadow" },
-  { src: "/images/mm-brutalist-film-set.jpg", label: "Monumental light" },
+const chapters = [
+  { number: "CHAPTER 1", title: "First Days", description: "Tees and hoodies for beginnings.", fill: "#14110F", bg: "#D9F24A", rotate: "-1deg" },
+  { number: "CHAPTER 2", title: "Together", description: "Matching sets for friends and families.", fill: "#F3EBDD", bg: "#FF5A36", rotate: "2deg" },
+  { number: "CHAPTER 3", title: "Heirloom", description: "Outerwear built to be handed down.", fill: "#8A7CFF", bg: "#F3EBDD", rotate: "5deg" },
 ];
 
-export default function HomePage() {
+function Tee({ fill, hero = false, className = "" }: { fill: string; hero?: boolean; className?: string }) {
   return (
-    <div className="mm-home">
-      <section className="mm-hero mm-cinema" aria-labelledby="mm-hero-title">
-        <FilmReel slides={film} />
-        <div className="mm-hero-copy">
-          <p className="mm-kicker"><span>MM / ORIGINAL FILM 001</span> MEMORY MAKERS® · JAIPUR, INDIA</p>
-          <h1 id="mm-hero-title">WHERE<br /><em>IMAGINATION</em><br />BECOMES REAL<span>.</span></h1>
-          <div className="mm-hero-footline">
-            <p>For the ones who never outgrew<br />the worlds they dreamed up.</p>
-            <Link className="mm-cta" href="/shop">ENTER THE COLLECTION <ArrowUpRight size={16} /></Link>
-          </div>
-          <p className="mm-hero-index">QUALITY IN EVERY IDEA <span>— MM / 001</span></p>
-        </div>
-        <a className="mm-scroll" href="#collection-edit" aria-label="Scroll to the collection"><ArrowDown size={14} /> SCROLL TO EXPLORE</a>
-      </section>
-
-      <div className="mm-ribbon" aria-label="Memory makers, wearable stories, made to be remembered">
-        <div>IMAGINE WITHOUT LIMITS <i>✳</i> WHERE IMAGINATION BECOMES REAL <i>✳</i> QUALITY IN EVERY DETAIL <i>✳</i> IMAGINE WITHOUT LIMITS <i>✳</i> WHERE IMAGINATION BECOMES REAL <i>✳</i></div>
-      </div>
-
-      <Reveal className="mm-scene-reveal"><section className="mm-manifesto">
-        <p className="mm-kicker">A POINT OF VIEW / 001</p>
-        <h2>THE WORLDS<br />YOU <em>carry.</em></h2>
-        <div className="mm-manifesto-foot"><p>For the ones who grew up dreaming of other worlds—and never stopped bringing a little of them into the everyday. Thoughtful artwork. A point of view in every detail.</p><Link href="/about">THE MEMORY MAKERS STORY <ArrowUpRight size={14} /></Link></div>
-        <span className="mm-vertical">QUALITY OF THOUGHT · FREEDOM OF IMAGINATION</span>
-      </section></Reveal>
-
-      <Reveal className="mm-scene-reveal"><section className="mm-edit" id="collection-edit" aria-labelledby="mm-edit-title">
-        <div className="mm-section-head">
-          <div><p className="mm-kicker">THE COLLECTION / MM ORIGINALS</p><h2 id="mm-edit-title">THE<br /><em>EDIT.</em></h2></div>
-          <p>For the ones who never outgrew<br />the worlds they dreamed up.</p>
-          <Link href="/shop">VIEW ALL {garments.length} PIECES <ArrowUpRight size={15} /></Link>
-        </div>
-        <div className="mm-product-grid mm-product-list">
-          {edit.map((product, index) => <Reveal key={product.id} className={`mm-product-item mm-product-${index + 1}`} delay={index * 0.08}><Link href={`/product/${product.slug}`} className="mm-piece-row"><span className="mm-product-number">0{index + 1} / MM ARCHIVE</span><span className="mm-piece-title"><small>{product.category}</small><strong>{productDisplayTitle(product)}</strong></span><span className="mm-piece-price">{formatINR(product.price ?? 0)}<small>FREE SHIPPING</small></span><ArrowUpRight size={18} className="mm-piece-arrow" /></Link></Reveal>)}
-        </div>
-        <p className="mm-note">EDITORIAL CAMPAIGN IMAGERY / PRODUCT PHOTOGRAPHY REMAINS IN THE SHOP.</p>
-      </section></Reveal>
-
-      <Reveal className="mm-scene-reveal"><section className="mm-campaign" id="campaigns" aria-labelledby="mm-campaign-title">
-        <div className="mm-campaign-top"><p className="mm-kicker">COLLECTION 001 · GRAPHIC STUDIES</p><span>01 — 03 / THE GARMENT ARCHIVE</span></div>
-        <div className="mm-campaign-layout">
-          <div className="mm-campaign-visual mm-campaign-main" role="img" aria-label="Conceptual fashion campaign: two figures in a monumental concrete passage">
-            <Image src="/images/mm-campaign-duo.jpg" alt="" aria-hidden="true" fill sizes="(max-width: 760px) 100vw, 58vw" />
-            <span>CAMPAIGN 001 / THE INNER WORLD</span>
-          </div>
-          <div className="mm-campaign-aside">
-            <h2 id="mm-campaign-title">THE NEW<br /><em>EXPRESSION.</em></h2>
-            <p>For the dreamers, the outsiders, and everyone still making a world of their own.</p>
-            <Link href="/collections">EXPLORE THE COLLECTIONS <ArrowUpRight size={15} /></Link>
-            <div className="mm-campaign-detail" role="img" aria-label="Conceptual campaign portrait in monochrome">
-              <Image src="/images/mm-campaign-detail.jpg" alt="" aria-hidden="true" fill sizes="(max-width: 760px) 50vw, 25vw" />
-              <span>STUDY 002 / FORM & LIGHT</span>
-            </div>
-          </div>
-        </div>
-        <div className="mm-campaign-bottom"><span>ART DIRECTION / MEMORY MAKERS</span><span>CAMPAIGN IMAGERY / NOT PRODUCT PHOTOGRAPHY</span></div>
-      </section></Reveal>
-
-      <Reveal className="mm-scene-reveal"><section className="mm-categories" aria-labelledby="mm-category-title">
-        <div className="mm-category-intro"><p className="mm-kicker">SHAPE / SILHOUETTE / STORY</p><h2 id="mm-category-title">THREE FORMS.<br /><em>One language.</em></h2><Link href="/collections">ALL COLLECTIONS <ArrowUpRight size={15} /></Link></div>
-        <div className="mm-category-list">{PRODUCT_CATEGORIES.map((category, index) => {
-          const product = garments.find((item) => item.category === category);
-          if (!product) return null;
-          const collection = getCollectionByCategory(category);
-          return <Link key={category} href={`/collections/${collection?.slug ?? "graphic-tees"}`} className="mm-category-row"><span className="mm-cat-no">0{index + 1}</span><span className="mm-cat-name">{category}</span><span className="mm-cat-mark" aria-hidden="true">{category.split(" ").map((word) => word[0]).join("")}</span><ArrowUpRight size={19} /><span className="mm-cat-count">{garments.filter((item) => item.category === category).length.toString().padStart(2, "0")} PIECES</span></Link>;
-        })}</div>
-      </section></Reveal>
-
-      <Reveal className="mm-scene-reveal"><section className="mm-frame-feature mm-memory-feature">
-        <div className="mm-frame-mark" aria-hidden="true"><span>MM</span><i>OBJECTS<br />OF MEANING</i><b>01 — 03</b></div>
-        <div className="mm-frame-copy"><p className="mm-kicker">THE MEMORY OBJECTS / 002</p><h2>KEEP THE<br /><em>feeling.</em></h2><p>A photograph, a name, a date. Give the moments that made you a place in the world you live in now.</p><Link href="/frames">DISCOVER MEMORY FRAMES <ArrowUpRight size={15} /></Link><span className="mm-frame-index">PERSONALISED / MADE TO HOLD ONTO</span></div>
-      </section></Reveal>
-
-      <Reveal className="mm-scene-reveal"><section className="mm-last-call"><p className="mm-kicker">MEMORY MAKERS® / THE EVERYDAY, RECONSIDERED</p><h2>MAKE IT<br /><em>mean more.</em></h2><Link href="/shop">ENTER THE COLLECTION <ArrowUpRight size={15} /></Link></section></Reveal>
-    </div>
+    <svg className={className} viewBox="0 0 400 400" role={hero ? "img" : undefined} aria-label={hero ? "Memory Makers tee with an animated Memory Tag" : undefined} aria-hidden={hero ? undefined : true}>
+      <path d="M130 40 L60 80 L20 160 L80 185 L100 150 L100 360 L300 360 L300 150 L320 185 L380 160 L340 80 L270 40 Q200 95 130 40 Z" fill={fill} stroke="#14110F" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M130 40 Q200 95 270 40" fill="none" stroke="#14110F" strokeWidth="10" />
+      <path d="M110 70 L110 350 M290 70 L290 350 M100 345 L300 345" fill="none" stroke="#14110F" strokeWidth="2" strokeDasharray="7 6" opacity=".6" />
+      <rect x="244" y="168" width="40" height="54" rx="4" fill="#F3EBDD" stroke="#14110F" strokeWidth="2" />
+      <circle cx="264" cy="188" r="9" fill="none" stroke="#14110F" strokeWidth="3" />
+      <circle cx="264" cy="188" r="3" fill="#FF5A36" />
+      <rect x="252" y="206" width="24" height="3" fill="#14110F" /><rect x="252" y="212" width="16" height="3" fill="#14110F" />
+      {hero && <g className="memory-ripples" fill="none" stroke="#D9F24A" strokeWidth="3" aria-hidden="true"><circle cx="264" cy="195" r="40" style={{ animationDelay: "0s" }} /><circle cx="264" cy="195" r="40" style={{ animationDelay: "1.2s" }} /><circle cx="264" cy="195" r="40" style={{ animationDelay: "2.4s" }} /></g>}
+    </svg>
   );
+}
+
+function Polaroid({ year, caption, color, side }: { year: string; caption: string; color: string; side: "left" | "right" }) {
+  return <figure className={`memory-polaroid polaroid-${side}`}><div className="polaroid-image" style={{ background: color }}><span>{year}</span></div><figcaption>{caption}</figcaption></figure>;
+}
+
+function Badge() {
+  return <svg className="scan-badge" viewBox="0 0 160 160" role="img" aria-label="Scan. Remember. Wear."><defs><path id="badge-circle" d="M80,80 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0" /></defs><circle cx="80" cy="80" r="76" fill="#D9F24A" /><text><textPath href="#badge-circle">SCAN · REMEMBER · WEAR · SCAN ·</textPath></text><circle cx="80" cy="80" r="20" fill="none" stroke="#14110F" strokeWidth="2" /><circle cx="80" cy="80" r="6" fill="#FF5A36" /></svg>;
+}
+
+function Marquee() {
+  const text = <span>STITCHED WITH A STORY <i aria-hidden="true">✺</i> WORN ONCE, KEPT FOREVER <i aria-hidden="true">✺</i> MADE TO BE REMEMBERED <i aria-hidden="true">✺</i></span>;
+  return <div className="memory-marquee" aria-label="Stitched with a story. Worn once, kept forever. Made to be remembered."><div className="marquee-track" aria-hidden="true">{text}{text}</div></div>;
+}
+
+export default function HomePage() {
+  return <div className="memory-home">
+    <header className="memory-nav"><Link className="memory-wordmark" href="/" aria-label="Memory Makers home">memory<span>/</span>makers</Link><nav aria-label="Main navigation"><a href="#collections">Collections</a><a href="#tag">The Memory Tag</a><a href="#film">Stories</a><Link className="bag-link" href="/cart">Bag (0)</Link></nav></header>
+    <div className="memory-content">
+      <section className="memory-hero" aria-labelledby="hero-title"><div className="hero-grid" aria-hidden="true" />
+        <h1 id="hero-title"><span>MEMORY</span><b>MAKERS</b></h1>
+        <Tee fill="#FF5A36" hero className="hero-tee" />
+        <Polaroid year="1998" caption="dad's first jacket" color="#D9F24A" side="left" />
+        <Polaroid year="2024" caption="the night we won" color="#8A7CFF" side="right" />
+        <Badge />
+        <div className="hero-description"><p>Every piece has a stitched Memory Tag. Tap it, and the day you got it, who you wore it with and where it goes next live on inside the fabric.</p><a className="pill-button vermilion-button" href="#collections">Shop the drop</a></div>
+      </section>
+      <Marquee />
+      <section className="film-section" id="film"><div className="section-intro"><h2>One jacket.<br /><em>Four lifetimes.</em></h2><p>The Memory Tag follows the garment from owner to owner, so nothing is forgotten.</p></div>
+        <div className="film-strip"><div className="sprockets" aria-hidden="true" /><div className="film-frames">
+          {[{ year: "1998", caption: "First jacket", bg: "#D9F24A" }, { year: "2012", caption: "First day of school", bg: "#FF5A36" }, { year: "2024", caption: "The night we won", bg: "#F3EBDD" }, { year: "2051", caption: "Passed to her", bg: "#8A7CFF" }].map((frame) => <article className="film-frame" style={{ backgroundColor: frame.bg }} key={frame.year}><span>{frame.year}</span><p>{frame.caption}</p></article>)}
+        </div><div className="sprockets" aria-hidden="true" /></div>
+      </section>
+      <section className="collections-section" id="collections"><div className="collections-head"><h2>Three chapters</h2><p>Each collection is a chapter of a life.<br />[YOUR DROP DATES]</p></div><div className="chapter-grid">{chapters.map((chapter) => <article className="chapter-card" key={chapter.number} style={{ backgroundColor: chapter.bg }}><p className="chapter-number">{chapter.number}</p><Tee fill={chapter.fill} className="chapter-tee" /><div className="chapter-copy"><h3>{chapter.title}</h3><p>{chapter.description}</p><span>[YOUR PRICE]</span></div></article>)}</div></section>
+      <section className="tag-panel" id="tag"><div className="tag-copy"><p className="tag-eyebrow">THE MEMORY TAG</p><h2>A label that holds a lifetime.</h2><p>Tap your phone to the tag. Add a photo, a voice note, a date. Pass the garment on and the next owner inherits the whole story.</p></div><div className="phone" aria-label="A preview of a Memory Tag story"><div className="phone-screen"><p className="phone-title">No. 0001 · the green jacket</p><div className="phone-photo"><span>1998</span></div><p className="phone-story">Dad wore it to my first day. [YOUR STORY]</p><div className="progress-track"><span /></div><p className="voice-note">Voice note · 0:42</p></div></div></section>
+      <section className="closing-cta"><h2>What will you <span>make</span><br className="desktop-break" /> them remember?</h2><a href="#collections" className="pill-button cream-button">Start your story</a></section>
+    </div>
+    <footer className="memory-footer"><p>Memory Makers. Made to be remembered.</p><p><span>[YOUR INSTAGRAM]</span><span>/</span><span>[YOUR EMAIL]</span></p></footer>
+  </div>;
 }
