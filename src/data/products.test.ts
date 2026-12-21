@@ -9,7 +9,7 @@ import { isConfirmedPrice } from "@/lib/utils";
 import { ORIGINAL_UNIT_PRICE, UNIT_PRICE } from "@/lib/pricing";
 import { getMaxQuantity, getStockLabel, isProductSoldOut } from "@/lib/products";
 
-const garments = products.filter((product) => product.category !== "Photo Frames");
+const garments = products;
 const root = process.cwd();
 const sourcePhotos = Array.from({ length: 14 }, (_, index) => `photo_${index + 1}_2026-11-05_14-26-${index < 11 ? "42" : "43"}.jpg`);
 
@@ -88,7 +88,7 @@ describe("real-photo catalogue migration", () => {
 
   it("supplies populated categories, four featured products and a real hero", () => {
     expect(PRODUCT_CATEGORIES).toHaveLength(3);
-    expect(featuredProducts).toHaveLength(5);
+    expect(featuredProducts).toHaveLength(4);
     expect(products).toContain(heroProduct);
     for (const category of PRODUCT_CATEGORIES) expect(products.some((product) => product.category === category)).toBe(true);
     for (const product of featuredProducts) expect(product.images[0]).toContain("/real/");
@@ -98,7 +98,7 @@ describe("real-photo catalogue migration", () => {
     const originalOrder = products.map((product) => product.id);
     for (const product of products) {
       const related = getRelatedProducts(product);
-      expect(related).toHaveLength(product.category === "Photo Frames" ? 0 : 4);
+      expect(related).toHaveLength(3);
       expect(related).not.toContain(product);
       expect(new Set(related.map((item) => item.id)).size).toBe(related.length);
       if (products.some((candidate) => candidate.id !== product.id && candidate.category === product.category)) expect(related[0].category).toBe(product.category);

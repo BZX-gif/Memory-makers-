@@ -5,24 +5,23 @@ import { hasConfiguredWhatsApp, storeConfig } from "@/config/store";
 import { DeveloperCredit } from "./DeveloperCredit";
 import { NewsletterSignup } from "@/components/newsletter/NewsletterSignup";
 import { Wordmark } from "./Wordmark";
-import { collections } from "@/data/collections";
-import { BUNDLE_DISCOUNT, BUNDLE_QUANTITY, UNIT_PRICE } from "@/lib/pricing";
+import { UNIT_PRICE } from "@/lib/pricing";
 import { formatINR } from "@/lib/utils";
 import { PRODUCT_CATEGORIES } from "@/types";
 
 const shopLinks = [
-  ["All pieces", "/shop"],
-  ["Memory frames", "/frames"],
-  ...PRODUCT_CATEGORIES.map((category) => [category, `/shop?category=${encodeURIComponent(category)}`]),
+  ["All tees", "/tees/"],
+  ...PRODUCT_CATEGORIES.map((category) => [category, `/tees/?category=${encodeURIComponent(category)}`]),
 ];
 
 const helpLinks = [
-  ["FAQ", "/faq"],
-  ["Size guide", "/size-guide"],
-  ["Shipping & orders", "/shipping"],
-  ["Contact", "/contact"],
-  ["Privacy", "/privacy"],
-  ["The journal", "/journal"],
+  ["FAQ", "/faq/"],
+  ["Size guide", "/size-guide/"],
+  ["Shipping & returns", "/shipping/"],
+  ["Contact", "/contact/"],
+  ["Privacy", "/privacy/"],
+  ["Terms", "/terms/"],
+  ["The journal", "/journal/"],
 ];
 
 export function Footer() {
@@ -44,7 +43,7 @@ export function Footer() {
           <ul className="mt-9 space-y-3 border-t border-chalk/15 pt-7">
             {[
               [Truck, "Free shipping on every order"],
-              [BadgeIndianRupee, `${formatINR(UNIT_PRICE)} per tee · ${formatINR(BUNDLE_DISCOUNT)} off at ${BUNDLE_QUANTITY}+ tees`],
+              [BadgeIndianRupee, `${formatINR(UNIT_PRICE)} per tee · order on WhatsApp`],
               [Camera, "Catalogue shown in real, unchanged photographs"],
             ].map(([Icon, label]) => {
               const Glyph = Icon as typeof Truck;
@@ -71,14 +70,14 @@ export function Footer() {
         <div className="lg:col-span-2">
           <h2 className="eyebrow mb-5 text-chalk/50">Collections</h2>
           <ul className="space-y-3">
-            {collections.map((collection) => (
-              <li key={collection.slug}>
-                <Link href={`/collections/${collection.slug}`} className="text-sm text-chalk/80 transition-opacity hover:opacity-55">
-                  {collection.category}
+            {PRODUCT_CATEGORIES.map((category) => (
+              <li key={category}>
+                <Link href={`/tees/?category=${encodeURIComponent(category)}`} className="text-sm text-chalk/80 transition-opacity hover:opacity-55">
+                  {category}
                 </Link>
               </li>
             ))}
-            <li><Link href="/about" className="text-sm text-chalk/80 transition-opacity hover:opacity-55">About the studio</Link></li>
+            <li><Link href="/about/" className="text-sm text-chalk/80 transition-opacity hover:opacity-55">About the studio</Link></li>
           </ul>
         </div>
 
@@ -139,7 +138,7 @@ export function Footer() {
       <div className="frame border-t border-chalk/15 pb-7 pt-6 sm:pb-8">
         <div className="flex flex-col gap-4 text-[10px] uppercase tracking-[0.13em] text-chalk/55 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Memory Makers. All rights reserved.</p>
-          <p>Photo catalogue · No online payment · Order requests via WhatsApp</p>
+          <p>Real photo catalogue · Order on WhatsApp · Free shipping on every order</p>
         </div>
         <div className="mt-6 border-t border-chalk/10 pt-5 sm:mt-7 sm:pt-6">
           <DeveloperCredit />

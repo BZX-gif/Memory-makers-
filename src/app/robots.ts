@@ -7,9 +7,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        // Personal surfaces: the bag, checkout drafts and order handoffs hold
-        // customer-entered data and must never appear in search results.
-        disallow: ["/checkout", "/order/", "/api/"],
+        // Personal surfaces: the bag, the WhatsApp checkout form and the
+        // order handoff hold customer-entered data and must never appear
+        // in search results.
+        disallow: ["/cart", "/checkout/", "/order/", "/api/"],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,

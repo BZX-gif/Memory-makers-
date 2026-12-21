@@ -14,6 +14,8 @@ import { BackToTop } from "@/components/ui/BackToTop";
 import { ScrollSignal } from "@/components/layout/ScrollSignal";
 import { GrainOverlay } from "@/components/ui/GrainOverlay";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { Analytics } from "@/components/analytics/Analytics";
+import { CookieConsent } from "@/components/analytics/CookieConsent";
 import { organizationSchema, pageMetadata, webSiteSchema } from "@/lib/seo";
 import { siteUrl, storeConfig } from "@/config/store";
 
@@ -76,6 +78,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <CartDrawer />
           <AddToCartNotice />
           <BackToTop />
+          <CookieConsent />
+          <Analytics />
           <JsonLd data={[organizationSchema(), webSiteSchema()]} />
         </CartProvider>
       </body>

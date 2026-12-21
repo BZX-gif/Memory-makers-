@@ -1,10 +1,21 @@
-import { FRAME_PRODUCT_ID } from "@/data/frame-pricing";
 import { hasConfiguredWhatsApp, storeConfig } from "@/config/store";
-import type { CartItem, CheckoutCustomer } from "@/types";
-import { calculateLineTotal, calculateOrderTotals, SHIPPING_LABEL, unitPrice } from "@/lib/pricing";
-import { clampQuantity, formatINR } from "@/lib/utils";
+import { calculateLineTotal, calculateOrderTotals, SHIPPING_LABEL } from "@/lib/pricing";
+import { clampQuantity, formatINR, getDisplayTitle } from "@/lib/utils";
 import { normalizeIndianMobile } from "@/lib/validation";
-import { getDisplayTitle } from "@/lib/seo";
+import type { CartItem, CheckoutCustomer } from "@/types";
+
+/**
+ * WhatsApp is the store's primary buy channel: the checkout form prepares
+ * this message and hands the customer to wa.me. It is also used for the
+ * footer/contact quick-chat links.
+ */
+
+export function buildWhatsAppUrl(message: string, number: string = storeConfig.whatsappNumber) {
+  if (!hasConfiguredWhatsApp(number) || !message.trim()) return null;
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+}
+
+/* ---------------------------------- order message ----------------------- */
 
 /** Keep user-entered content readable without allowing fake message sections. */
 export function cleanMessageField(value: unknown, maxLength = 240) {
@@ -25,9 +36,7 @@ export function generateOrderReference() {
     code = Array.from(random, (number) => alphabet[number % alphabet.length]).join("");
   } catch {
     // Non-cryptographic fallback: this is a reference, not a security token.
-    code = Array.from({ length: 6 }, () =>
-      alphabet[Math.floor(Math.random() * alphabet.length)],
-    ).join("");
+    code = Array.from({ length: 6 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join("");
   }
 
   return `MM-${code}`;
@@ -37,14 +46,17 @@ interface BuildMessageInput {
   reference: string;
   customer: CheckoutCustomer;
   items: CartItem[];
+  /** Optional bag note captured on the cart page or drawer. */
+  note?: string;
 }
 
 /**
  * The WhatsApp order message. Every rupee figure comes from
- * calculateOrderTotals(), the exact same function that renders the cart and
- * checkout, so the sent message can never disagree with the screen.
+ * calculateOrderTotals() — the exact same function that renders the cart
+ * and the checkout summary — so the sent message can never disagree with
+ * the screen the customer just approved.
  */
-export function buildWhatsAppMessage({ reference, customer, items }: BuildMessageInput) {
+export function buildWhatsAppMessage({ reference, customer, items, note }: BuildMessageInput) {
   try {
     const orderItems = items.map((item) => ({ ...item, quantity: clampQuantity(item.quantity, item.maxQuantity) }));
     const totals = calculateOrderTotals(orderItems);
@@ -72,28 +84,25 @@ export function buildWhatsAppMessage({ reference, customer, items }: BuildMessag
 
     orderItems.forEach((item) => {
       lines.push(
-        `Product: ${cleanMessageField(getDisplayTitle(item.name), 100)} [${cleanMessageField(item.slug, 60)}]`,
+        `Product: ${getDisplayTitle(item.name)} [${cleanMessageField(item.slug, 60)}]`,
         `Size: ${cleanMessageField(item.size, 12)}`,
         `Color: ${cleanMessageField(item.color.name, 40)}`,
         `Quantity: ${item.quantity}`,
-        `Unit Price: ${formatINR(unitPrice(item))}`,
+        `Unit Price: ${formatINR(item.price)}`,
         `Item Total: ${formatINR(calculateLineTotal(item))}`,
+        "",
       );
-      if (item.customization) lines.push(`Printed memory: ${cleanMessageField(item.customization.text, 40)}`, `Memory year: ${item.customization.year}`, `Memory Tag: ${cleanMessageField(item.customization.tagNumber, 10)}`);
-      lines.push("");
     });
-
-    if (orderItems.some((item) => item.productId === FRAME_PRODUCT_ID)) {
-      lines.push("I will share the photo, names and date for the personalised frame on WhatsApp.", "");
-    }
 
     const instructions = cleanMessageField(customer.instructions, 300);
     if (instructions) lines.push(`Delivery Note: ${instructions}`, "");
 
+    const bagNote = cleanMessageField(note, 300);
+    if (bagNote) lines.push(`Note for the store: ${bagNote}`, "");
+
     lines.push(
       `Subtotal: ${formatINR(totals.subtotal)}`,
-      `Bundle Discount: -${formatINR(totals.bundleDiscount)}`,
-      `Shipping: ${SHIPPING_LABEL}`,
+      `Shipping: ${totals.shipping > 0 ? formatINR(totals.shipping) : SHIPPING_LABEL}`,
       `FINAL AMOUNT PAYABLE: ${formatINR(totals.total)}`,
       "",
       "Payment Method: Confirm with seller",
@@ -103,11 +112,6 @@ export function buildWhatsAppMessage({ reference, customer, items }: BuildMessag
 
     return lines.join("\n");
   } catch {
-    return `${storeConfig.brandName} — NEW ORDER\n\nWe could not format the order automatically. Please contact the customer to confirm their request.`;
+    return `${storeConfig.brandName} — NEW ORDER\n\nWe could not format the order automatically. Please reply to the customer to confirm their request.`;
   }
-}
-
-export function buildWhatsAppUrl(message: string, number: string = storeConfig.whatsappNumber) {
-  if (!hasConfiguredWhatsApp(number) || !message.trim()) return null;
-  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 }

@@ -44,11 +44,18 @@ export function clampQuantity(value: number, max: number = MAX_LINE_QUANTITY) {
 export {
   calculateLineTotal,
   calculateOrderTotals,
-  bundleMessage,
+  FREE_SHIPPING_THRESHOLD,
+  SHIPPING_FEE,
   UNIT_PRICE,
   ORIGINAL_UNIT_PRICE,
-  BUNDLE_QUANTITY,
-  BUNDLE_DISCOUNT,
-  SHIPPING_FEE,
   MAX_LINE_QUANTITY,
+  type OrderTotals,
 } from "@/lib/pricing";
+
+import type { OrderTotals } from "@/lib/pricing";
+
+/** Human copy for the free-shipping progress indicator. */
+export function freeShippingMessage(totals: OrderTotals): string {
+  if (totals.freeShippingUnlocked) return "Free shipping unlocked.";
+  return `${formatINR(totals.freeShippingRemaining)} away from free shipping.`;
+}

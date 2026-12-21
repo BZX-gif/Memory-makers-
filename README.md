@@ -1,310 +1,263 @@
 # MEMORY MAKERS
 
-## Memory Makers homepage
+**WEAR YOUR MEMORIES.** A premium, responsive streetwear storefront built with Next.js 16, TypeScript and Tailwind CSS — a headless tee shop that browses and sells tees — orders are placed on WhatsApp like the previous store, with hosted card checkout (Shopify/Stripe) as the secondary path. Everything customer-facing runs with **no backend of its own**: the cart lives in the browser's localStorage, product data lives in one swappable file, and buying happens **on WhatsApp** — clicking checkout prepares the itemised order message and hands the customer to `wa.me`, exactly like the previous store. A hosted card checkout (Shopify/Stripe) stays one click away as the secondary *Pay online* option.
 
-The root route (`/`) is a responsive, accessible editorial homepage for Memory Makers, featuring the animated Memory Tag tee, film-strip story, collection chapters, and phone-story mockup. Its decorative artwork is inline SVG/CSS; the requested Fraunces, Space Grotesk, and Caveat families are loaded from Google Fonts. The existing commerce routes remain available alongside the new homepage.
+> **Launch status:** Phase 2 is production-buildable. Every tee sells at the catalogue price (₹600, MRP ₹1,200) with free shipping. The catalogue holds 13 garment designs from 14 supplied photos; the 15th image is the supplied logo. Official names, fabric copy, size chart, and real reviews still need owner confirmation — they are marked `[YOUR …]` in the code. Stock counts are manual catalogue values (or live Shopify inventory when Shopify is configured), not a live warehouse feed.
 
-### Run locally
+Photo provenance: **[photo-by-photo migration report](docs/PRODUCT_MIGRATION.md)** · **[original-image checksums](docs/original-image-checksums.sha256)**.
 
-Requirements: Node.js 22.12+ and npm.
-
-```bash
-npm install
-npm run dev
-```
-
-Open `http://localhost:3000`. For a production build, run `npm run build` followed by `npm start`. Run `npm run typecheck` and `npm test` to check the project.
-
-### Assets to supply later
-
-- Real product / collection photographs (the cards and memory moments currently use the specified illustrative color blocks and SVG tee).
-- Final brand logo artwork (the current wordmark is live text).
-- Confirmed drop dates, collection prices, and the real story text replacing the `[YOUR ...]` placeholders.
-- Official Instagram handle and contact email.
-
-**WEAR YOUR MEMORIES.** A premium, responsive streetwear storefront built with Next.js, TypeScript and Tailwind CSS. The core storefront runs without authentication or a payment gateway. Customers prepare an itemised order request and choose to send it themselves in WhatsApp. The optional moderated Memory Wall can use Supabase when its server-only environment variables and migration are configured.
-
-> **Launch status:** pricing, cart and checkout are implemented and production-buildable. Every tee sells for **₹600** (MRP ₹1,200) with **free shipping**, and **4+ tees unlock one ₹600 discount per order**. The catalogue has 13 garment designs from 14 supplied photos; the fifteenth image is the supplied logo. Official names, fabric specifications and stocked sizes still need owner confirmation. Stock counts are manual catalogue values, not live warehouse inventory. The business WhatsApp number is configured in `src/config/store.ts` (`+91 81284 64638`).
-
-See **[the complete photo-by-photo migration report](docs/PRODUCT_MIGRATION.md)** and **[original-image checksums](docs/original-image-checksums.sha256)**.
+---
 
 ## What is built
 
-- Existing editorial homepage and Next.js architecture retained, now using the supplied product photographs and logo.
-- Responsive sticky navigation, animated mobile menu and live bag count.
-- Thirteen photo-backed designs across Graphic Tees, Graphic Polos and Stand-Collar Tees; all supplied originals preserved unchanged.
-- Artwork/style/colour search, real category filters, a confirmed-availability filter and price/name sorting. Unconfirmed prices always sort last.
-- Statically generated product pages with SEO metadata, galleries, mandatory size requests, synchronized gallery/colour selectors, quantity controls, availability protection, visible-feature details and related pieces.
-- One shared pricing module (`src/lib/pricing.ts`) drives every money figure: ₹600 per tee, ₹1,200 original, free shipping and exactly one ₹600 bundle discount at 4+ tees (8 tees still get ₹600 off once).
-- Persistent LocalStorage bag with variant-aware line items (`product + size + colour`), colour-specific thumbnails, stock-capped quantity controls, removal and automatic recalculation.
-- Premium slide-over cart drawer plus a quiet, auto-dismissing "GOOD CHOICE." add-to-bag notice with a four-tick reward progress indicator, live cart quantity, subtotal and a "REWARD UNLOCKED." state.
-- Quick-view popup on every product card with the same price, stock, size, colour, quantity and cart rules as the product page.
-- Independent Buy Now checkout storage that never replaces or silently clears the main bag.
-- Checkout validation for required fields, Indian mobile numbers and six-digit Indian PIN codes.
-- Unique client-side `MM-XXXXXX` order references and readable, URL-encoded WhatsApp messages.
-- Official `https://wa.me/` handoff supporting the mobile app and WhatsApp Web.
-- Honest handoff page: reopen WhatsApp, review/copy the message, and explicit reminders that the customer must press **Send** and the team must confirm the order.
-- Configured scarcity labels per product (`ONLY 12 LEFT`, `ONLY 5 LEFT`, `LIMITED DROP`, `SELLING FAST`) derived from manual stock counts; quantities cannot exceed configured stock.
-- No payment collection, fake order confirmation, reviews, trust badges or live-inventory claims. Footer double-opt-in code is present, but sending stays disabled until Supabase and a verified Resend sender are configured.
-- Responsive images, local fonts, reduced-motion support, semantic controls, metadata, Open Graph, sitemap, robots rules, loading/error/not-found pages.
-- Unit/rendering tests for original-asset preservation, catalogue integrity, filtering, variants, the pricing table (1–10 tees), cart/checkout/WhatsApp parity, stock caps, cart recovery, validation, custom memory item normalization, order drafts, references and WhatsApp formatting.
+### Storefront
+- **Approved homepage** (unchanged design): announcement bar → sticky nav with live bag count → hero tee with 3D tilt toward the cursor and polaroid parallax → marquee → film section → shop section of real product cards (dashed stitched border, drawn SVG tee until photos arrive, float animation, Quick-add pill, link to the product page) → Memory Tag story panel with the tag note → small FAQ → closing CTA → footer with email signup.
+- **`/tees` shop grid** with category chips, filters (colour, size, price band) and sorting (newest, price low→high, high→low); filtered views are `noindex`.
+- **`/tees/[slug]` product page**: gallery with zoom on hover/tap, colour swatches that recolour the SVG tee and swap the gallery, sizes S–XXL (sold-out sizes disabled), size-guide drawer, quantity stepper, big vermilion *Add to bag*, trust row, details accordions (Fabric and fit / Shipping and returns / Care), static reviews block, FAQ accordion, *You may also like* row of 3, sticky mobile add-to-bag bar, and `Product` JSON-LD.
+- **Cart**: slide-over drawer from the right (image/name/size/colour/qty/remove, free-shipping progress `[YOUR THRESHOLD]`, subtotal, note field), full `/cart` page, localStorage persistence, and the empty state *"nothing here yet. what will you remember?"*.
+- **WhatsApp buy flow (primary, restored from the previous store)**: *Checkout on WhatsApp* (drawer, cart page) and *Buy on WhatsApp* (product page) → `/checkout/` delivery form → submit opens `wa.me` with the itemised message (`MM-XXXXXX` reference, customer, line items, note, totals from the shared pricing module) and lands on the `/order/[reference]` handoff page with *Open WhatsApp*, *Copy message*, and *Clear bag & return to shop*. Drafts stay browser-local (localStorage/sessionStorage); the bag is only cleared when the customer chooses to.
+- **Pages**: About, Shipping and Returns, Size Guide, Contact (client-side form → `POST /api/contact/`), Privacy and Terms templates, FAQ, Journal (editorial posts), and a custom 404 styled as a lost polaroid (*"this memory is missing"*).
+
+### Commerce
+- **WhatsApp (primary buy channel)**: the checkout form at `/checkout/` validates name/mobile/address/PIN, builds the order message with `buildWhatsAppMessage()` (every figure from `calculateOrderTotals()`), saves an `OrderDraft` locally, opens `https://wa.me/<number>?text=…`, and routes to the handoff page. The business number lives in `src/config/store.ts`; if it is unset the form shows an owner-setup notice and nothing is sent.
+- **Option A (secondary) — Shopify Storefront API**: `src/app/api/checkout/route.ts` creates a Shopify cart with line items, sizes, colours and the bag note, then redirects to Shopify's hosted checkout. Variant resolution by handle + size + colour in `src/lib/shopify.ts`.
+- **Option B (secondary) — Stripe Checkout**: used automatically when Shopify env is absent. Reachable from *Pay online instead* on the cart and checkout surfaces. INR amounts in paise, shipping options from `FREE_SHIPPING_THRESHOLD`, optional automatic tax, `metadata[note]`, success → `/cart/complete/`, cancel → `/cart/`, countries IN.
+- **Single source of product data**: `src/lib/products.ts` — `getCatalogue()` is the only entry point; swap the body (local JSON → Shopify products fetch → any CMS) without touching a single component. `.env.example` ships with placeholders only, never real keys.
+- One shared pricing module (`src/lib/pricing.ts`) drives every money figure: catalogue `price`/`compareAtPrice`, `calculateOrderTotals` → subtotal, shipping, total, free-shipping progress, savings.
+
+### Experience (no backend)
+- Lenis smooth scroll, letter-by-letter headline reveal, magnetic buttons, desktop custom cursor, film grain, once-per-session 3-2-1 film preloader (< 2.5 s), hero tee 3D tilt + polaroid parallax depths, product cards lift/tilt on hover, opt-in sound toggle (muted by default) — all respecting `prefers-reduced-motion`.
+- **No heavy 3D**: React Three Fiber and garment scans are deliberately out of scope. A 3D viewer can be added later behind the product gallery without changing the commerce code.
+
+### SEO, analytics, sharing
+- Unique title/description per page via `src/lib/seo.ts`; Open Graph/Twitter cards; product OG images; `sitemap.xml` (all routes + products + posts, `CONTENT_UPDATED` stamp) and `robots.txt` (disallows `/cart`, `/api/`); permanent redirects for legacy `/shop`, `/product/*`, `/checkout/*`, `/collections/*` paths.
+- Structured data: `Organization`, `WebSite`, `Product` + `Offer` (name, price, currency, availability, image, shipping), `ItemList`, `BreadcrumbList`, `FAQPage`, `Article`.
+- **Consent-gated analytics**: brand-styled cookie banner (`src/components/analytics/CookieConsent.tsx`) stores `memory-makers:cookie-consent:v1`; `Analytics.tsx` injects GA4 (`NEXT_PUBLIC_GA4_ID`) and Meta Pixel (`NEXT_PUBLIC_META_PIXEL_ID`) only after opt-in and only when the env vars exist.
+
+### Quality
+- Lighthouse targets: mobile Perf 90+ / A11y 95+ / SEO 95+; initial JS budget < 150 KB gzipped; `next/image` lazy everywhere; CLS < 0.05.
+- WCAG AA contrast, visible focus rings, full keyboard navigation (drawer/dialog traps and restores focus), alt text on every product image, `prefers-reduced-motion` honored on all animation.
+- Browsers: Chrome, Safari (iOS 16+), Firefox, Edge; responsive 360–1920 px.
+- Tests: `npm test` — 117 unit/render tests across pricing, cart reducer + persistence, catalogue filtering, contact validation, SEO schemas, and cart surface rendering.
+
+---
 
 ## Technology
 
-- Next.js 16 App Router + React 19 + TypeScript
-- Tailwind CSS 3
-- Framer Motion (purposeful UI transitions)
-- Lucide React icons
+- Next.js 16 (App Router) + React 19 + TypeScript (strict)
+- Tailwind CSS + two design worlds: `globals.css` atelier (paper `#f4f1e9`, ink, Archivo) and `memory-home.css` (ink bg, vermilion `#FF5A36`, lime `#D9F24A`)
+- Framer Motion, Lenis, Lucide React
+- Shopify Storefront API / Stripe Checkout (hosted)
 - Vitest
-- LocalStorage for bag, Buy Now selection and browser-local order handoff drafts
 
-The base storefront has no payment API key requirements. Supabase credentials are optional and required only for live Memory Wall submission/approval flows; the service-role key must remain server-only.
+---
 
-## Installation
+## Run locally
 
-Requirements: **Node.js 22.12 or newer** and npm.
+Requirements: **Node.js 22.12+** and npm.
 
 ```bash
 npm install
-cp .env.example .env.local   # optional for local development
-npm run dev
+cp .env.example .env.local   # optional; store browses with no env at all
+npm run dev                  # http://localhost:3000
 ```
-
-Open `http://localhost:3000`.
-
-## Commands
 
 ```bash
-npm run dev        # development server on 0.0.0.0:3000
-npm run typecheck  # strict TypeScript check
-npm run lint       # same strict type check; no deprecated next lint wrapper
-npm test           # run unit tests once
-npm run test:watch # watch unit tests
-npm run build      # optimized production build
-npm start          # serve the production build on 0.0.0.0:3000
-npm audit          # check dependency advisories
-bash scripts/generate-brand-assets.sh   # regenerate icons + share cards from supplied assets
+npm run typecheck   # strict tsc --noEmit
+npm test            # vitest run (117 tests)
+npm run build       # production build (38 routes)
+npm start           # serve the build on 0.0.0.0:3000
 ```
 
-## SEO, trust & design system
+---
 
-The storefront ships as a complete, indexable small-business site — not a single
-landing page. Everything below is generated from owner-editable data; nothing is
-invented.
+## Environment variables
 
-### Search foundations
+All values are optional — with none configured the site browses, filters, and fills a cart, while checkout returns `503 checkout-not-configured`, the contact form returns `503 contact-not-configured`, and analytics simply never loads. Copy `.env.example` → `.env.local` (dev) or set them in Vercel (production).
 
-- One metadata factory (`src/lib/seo.ts`) produces canonical URLs, Open Graph,
-  Twitter cards and robots rules for every page. Canonical paths always carry
-  the trailing slash that `next.config.ts` routes with.
-- JSON-LD structured data on every surface: `Organization` + `WebSite`
-  (with a real `/shop/?q=` SearchAction) site-wide; `Product` + `Offer` +
-  `BreadcrumbList` on product pages; `CollectionPage` + `ItemList` on
-  collection pages; `FAQPage`, `Article`, `HowTo`, `ContactPage`,
-  `AboutPage` and `PrivacyPolicy`-typed pages elsewhere.
-- Product offers publish the shared pricing module's numbers (₹600, INR,
-  free-shipping `shippingDetails`) and map catalogue state honestly:
-  `InStock`, `OutOfStock`, or `LimitedAvailability` for "availability to
-  confirm". Ratings/reviews are **never** synthesised.
-- Indexable collection landing pages at `/collections/<slug>` (crew tees,
-  polos, stand collars) with editorial copy; filtered `/shop?…` views are
-  `noindex` so they cannot cannibalise them.
-- `/journal` with three evergreen guides (styling, print care, silhouettes)
-  for topical authority; `/about`, `/faq`, `/size-guide`, `/contact`,
-  `/privacy` and `/shipping` complete the trust graph and the sitemap
-  (29 URLs, all with `lastModified`).
-- PWA manifest + derived icons (`public/icons/*`, `apple-icon.png`,
-  `favicon.ico`) and 1200×630 share cards (`public/og/*`) — all regenerated
-  from the **supplied** logo and photographs by
-  `scripts/generate-brand-assets.sh` (ImageMagick + `scripts/woff_to_ttf.py`
-  for the brand serif). No artwork is invented.
-- Personal surfaces (`/cart`, `/checkout`, `/order/…`) stay `noindex`;
-  `robots.txt` also blocks `/checkout`, `/order/` and `/api/`.
+| Variable | Used for |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URLs, sitemap, Open Graph |
+| `SHOPIFY_STORE_DOMAIN` | Option A checkout (`your-store.myshopify.com`) |
+| `SHOPIFY_STOREFRONT_TOKEN` | Option A Storefront API token |
+| `SHOPIFY_API_VERSION` | Defaults to `2025-07` |
+| `STRIPE_SECRET_KEY` | Option B checkout (server-only) |
+| `STRIPE_AUTOMATIC_TAX` | Optional Stripe automatic tax |
+| `STRIPE_SHIPPING_RATE_IDS` | Optional comma-separated shipping-rate IDs |
+| `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | Contact form → email to the client |
+| `NEXT_PUBLIC_EMAIL_SIGNUP_URL` | Footer newsletter POST endpoint (no-cors) |
+| `NEXT_PUBLIC_GA4_ID` | GA4, consent-gated |
+| `NEXT_PUBLIC_META_PIXEL_ID` | Meta Pixel, consent-gated |
 
-### Trust & conversion design
+Never prefix a secret with `NEXT_PUBLIC_`. `.env.example` contains no real keys.
 
-- Internal editing labels (`Sample NN — …`) are stripped from every
-  customer-facing surface by `getDisplayTitle()`; `product.name` remains the
-  owner's editable record and WhatsApp messages keep the stable slug for
-  catalogue mapping.
-- Honest trust signals only: free shipping, the fixed price table, real
-  unchanged photographs, manual stock counts, and personal WhatsApp
-  confirmation (`TrustStrip`, `OrderSteps`, product-page assurance list).
-  No fake badges, countdowns, reviews or delivery promises.
-- Editorial polish: film-grain overlay, scroll-progress rule in the header,
-  rotating factual announcement line, hover second photograph on multi-photo
-  cards, tap-to-zoom gallery with keyboard arrows, sticky mobile buy bar,
-  back-to-top control, campaign/studio imagery band, on-brand scrollbars and
-  balanced headline wrapping — all reduced-motion aware.
-- Fonts are self-hosted subsets (Archivo variable `standard`, Instrument
-  Serif latin 400 + italic) and heavy icon/motion packages are tree-shaken
-  via `optimizePackageImports`.
+---
 
-### Owner growth checklist
+## Commerce setup
 
-See **[docs/GROWTH_PLAYBOOK.md](docs/GROWTH_PLAYBOOK.md)** for the ordered
-post-launch list: canonical URL env, Search Console submission, name and
-policy confirmation, real review pipeline, WhatsApp Business verification and
-the exact files each change touches.
+### Option A — Shopify Storefront API (preferred)
 
-## Required owner configuration
+1. Create a Shopify store; add products whose **handles match the slugs** in `src/lib/products.ts` (e.g. `kakashi-yellow-tee`) and create variants for each size (S–XXL) and colour, with price ₹600 (compare-at ₹1,200).
+2. In Shopify admin → **Settings → Apps and sales channels → Develop apps**, create a custom app and grant the **Storefront API** scopes (`unauthenticated_read_product_listings`, `unauthenticated_read_product_inventory`, `unauthenticated_read_checkouts`).
+3. Copy the Storefront API token into `SHOPIFY_STOREFRONT_TOKEN` and your domain (`xxxx.myshopify.com`) into `SHOPIFY_STORE_DOMAIN`.
+4. Configure the Shopify checkout: currency INR, shipping rates, tax, order confirmation emails, and the return/cancel URL — customers land back on `/cart/complete/` or `/cart/`.
+5. Test with Shopify's **test gateway / Bogus** before going live. The cart note arrives as the order's note attribute.
 
-### 1. WhatsApp Business number — exact location
+Product *display* data (names, copy, images, SEO) stays in `src/lib/products.ts`; Shopify only supplies variant pricing, inventory, and the checkout. To make Shopify the catalogue too, replace the body of `getCatalogue()` in that one file.
 
-The business number is configured in **`src/config/store.ts`**:
+### Option B — Stripe Checkout (fallback)
 
-```ts
-whatsappNumber: "918128464638", // +91 81284 64638
-```
+Used automatically when the Shopify variables are absent.
 
-Use international format with **digits only**: country code followed by the number, without `+`, spaces or dashes. If the number changes, edit only this value; every checkout button and footer link reads it. Checkout refuses to open a message if the value is missing or malformed.
+1. Create a Stripe account; enable **India** as a supported business location (prices are INR).
+2. Copy the **secret key** (`sk_test_…` for testing) into `STRIPE_SECRET_KEY`.
+3. Set `FREE_SHIPPING_THRESHOLD` in `src/lib/pricing.ts` to match your Stripe shipping options (leave `null` for free shipping on every order, the current policy).
+4. Optional: set `STRIPE_AUTOMATIC_TAX=` and/or `STRIPE_SHIPPING_RATE_IDS=`.
+5. Create products/prices in Stripe (or let checkout create them from the cart lines — the API route creates a Checkout Session line item per cart line with `product_data` metadata: slug, size, colour).
+6. Test a full card payment in test mode; success URL → `/cart/complete/`, cancel URL → `/cart/`.
 
-### 1b. Pricing and stock
+### Swapping product data
 
-- Prices are fixed by store policy in `src/lib/pricing.ts`: ₹600 selling price, ₹1,200 original, free shipping, and one ₹600 discount at four or more tees. Change a value there once and every surface updates.
-- Per-product `stock` and optional `stockLabel` live in `src/data/products.ts`. They are manual catalogue numbers: update them yourself as pieces sell. No stock is ever decremented automatically and no live-inventory claim is made.
+`src/lib/products.ts` is the single seam: `getCatalogue()`, `getProductBySlug()`, `filterProducts()` and the size/stock helpers are the only APIs components use. Replace the local array with a Shopify/Headless CMS fetch (async is already handled) and nothing else changes.
 
-### 2. Complete the real-photo catalogue
+---
 
-Edit **`src/data/products.ts`**. The real-photo records and galleries are already integrated; do not replace them with fictional inventory.
+## Client asset & content list (placeholders to replace)
 
-- **Names:** `Sample NN — …` is an editable visual description, not an official business name. Replace it with a verified product name when available. The portrait in photo 11 has intentionally generic wording until its character identity is confirmed. Customers never see the `Sample NN —` prefix: every card, page title, snippet, cart line and WhatsApp message renders `getDisplayTitle(name)`, while the data layer keeps your exact label and messages keep the stable slug for mapping.
-- **Prices:** every product is `price: 600` with `compareAtPrice: 1200`. The selling price is fixed by the store policy in `src/lib/pricing.ts`; do not hardcode amounts in components. Every surface (cards, product page, quick view, drawer, cart, checkout, saved order, WhatsApp message) reads the same function.
-- **Stock:** `stock` is a manually configured count shown as a scarcity label and used to cap order quantity. `stockLabel` overrides the derived label (for example `SELLING FAST`). Set `stock: 0` or `inStock: false` to sell a piece out. These are catalogue values, not live inventory — there is no warehouse integration, and the site never decrements stock automatically.
-- **Availability:** `inStock: true` allows Add to bag/Buy Now, `false` disables both, and `null` keeps a request possible while showing "Availability to confirm". This remains a manual catalogue, not a live inventory system.
-- **Sizes:** `availableSizes: []` means unknown. The UI uses explicitly marked requested-size labels from `SAMPLE_SIZE_OPTIONS` in `src/lib/products.ts`; those labels are not an inventory or measurement claim. Replace the empty array with only verified size options.
-- **Colours/images:** `availableColors` retains its existing field name but currently represents **pictured** colours, not confirmed stock. Each colour's `image` belongs to the product's `images` array. Photos 7 and 8 are the light-blue and grey variants of one Attack on Titan polo; selecting a colour also selects the matching photo and checkout thumbnail.
-- **Specifications:** only visible features are described. Add verified material, fit and measurements when supplied; marketing claims embedded in an image have not been verified.
+Search the repo for `[YOUR` / `[REPLACE` to find every marker. Summary:
 
-All 15 uploaded originals remain in the repository root. Their byte-identical public copies are in **`public/images/products/real/`**, using case-exact root-relative paths. The Picsart image is a logo used by `storeConfig.brandImage`, not a product. Keep existing product IDs/slugs stable when editing business details so saved real selections and links keep working.
+| Placeholder | Where | What to supply |
+| --- | --- | --- |
+| `[YOUR TAG DETAILS]` | homepage tag note, FAQ, About, TeeDetail | One sentence on what the Memory Tag label physically is |
+| `[YOUR SIZE CHART]` | size-guide drawer + page | Real measurement table (cm) for S–XXL |
+| `[YOUR DAYS]` | trust row, Shipping page, FAQ | Dispatch days, e.g. "3–5 days" |
+| `[YOUR SHIPPING TIME]` | TeeDetail accordion, FAQ | Delivery estimate |
+| `[YOUR RETURN WINDOW]`, `[YOUR RETURN POLICY]`, `[YOUR RETURN SHIPPING POLICY]` | Shipping, TeeDetail, FAQ | Returns policy |
+| `[YOUR FABRIC]`, `[YOUR CARE]` | TeeDetail accordion | Fabric composition + wash care |
+| `[YOUR THRESHOLD]` | cart free-shipping bar | Rupee threshold (or keep free-always and remove) |
+| `[YOUR COMPANY NAME]`, `[YOUR REGISTERED ADDRESS]`, `[YOUR JURISDICTION]`, `[YOUR DATE]` | Terms, Privacy | Legal entity details |
+| `[YOUR EMAIL]`, `[YOUR INSTAGRAM]` | Contact/Footer | Public contact email + handle |
+| `[YOUR EMAIL PROVIDER]` | footer signup consent line | e.g. "Mailchimp" |
+| `[YOUR DROP DATES]`, `[YOUR STORY]` | About / journal | Editorial copy |
+| `[REPLACE WITH REAL REVIEWS]` | product page reviews block | Real customer reviews (never auto-generated) |
 
-### 3. Contact and social details
+Also owned by the client: official product names (catalogue still carries internal `Sample NN —` editing labels, stripped from display), final photography (cards currently draw the SVG tee), logo artwork (live text wordmark today), and the `NEXT_PUBLIC_SITE_URL`.
 
-In **`src/config/store.ts`**:
+---
 
-- Replace the generic Instagram platform URL with the brand's real profile URL.
-- Optionally add a verified public business email.
-- Review the shipping information. Add verified shipping charges/timelines only when the owner supplies them; do not invent promises.
+## SEO & analytics details
 
-### 4. Developer credit (WEBPI)
+- One metadata factory (`src/lib/seo.ts`) — canonical paths always end with the trailing slash the router uses; filtered `/tees/?…` views are `noindex`.
+- Sitemap: `src/app/sitemap.ts` (home, tees, every product, journal + posts, about, faq, size-guide, shipping, contact, privacy, terms) with `CONTENT_UPDATED` stamps.
+- Robots: `src/app/robots.ts` — disallow `/cart` and `/api/`.
+- OG image per product via the metadata factory; share cards regenerate from `scripts/generate-brand-assets.sh`.
+- Analytics never loads before the cookie banner is accepted; declining stores the choice and loads nothing.
 
-The footer ends with a discreet "Designed & developed by WEBPI" signature. In **`src/config/store.ts`**:
-
-- `credit.label` is the credited name and `credit.url` is intentionally empty, so the name renders as plain text.
-- Paste a **verified** WEBPI website or social profile URL (`https://…`) into `credit.url` to make the name a quiet link. Anything that is not a valid http(s) URL is ignored and the name stays non-clickable, so no destination is ever invented.
-
-### 5. Verified product and business policies
-
-Before launch, complete the unconfirmed garment specifications with verified fit/material details and add any real return, exchange, privacy or terms policies required by the business. Neither garment claims nor policies have been fabricated. The original promotional text inside supplied photographs is preserved, but does not become a verified specification.
-
-### 6. Production URL
-
-Set `NEXT_PUBLIC_SITE_URL` to the final canonical URL in Vercel (or in `.env.local`) so sitemap and metadata URLs are correct:
-
-```bash
-NEXT_PUBLIC_SITE_URL=https://your-domain.example
-```
-
-No other environment variables are needed. If a canonical URL is not supplied, Vercel deployment hostname variables are used when available; local development falls back to `http://localhost:3000`.
+---
 
 ## Free deployment on Vercel
 
-1. Push this branch to GitHub.
-2. Sign in to Vercel's free Hobby tier and choose **Add New → Project**.
-3. Import the repository. Vercel detects Next.js automatically.
-4. Keep build command `npm run build` and output settings at their defaults.
-5. Add `NEXT_PUBLIC_SITE_URL` under Environment Variables. Redeploy after changing it or store settings.
-6. Deploy, then test the real WhatsApp number on both a phone and WhatsApp Web.
+1. Push the branch to GitHub.
+2. Vercel → **Add New → Project** → import the repository (auto-detected Next.js).
+3. Build command `npm run build`, output defaults.
+4. Set environment variables (table above) per environment; redeploy after changing any.
+5. Deploy, then run the launch checklist below on the live URL.
 
-A custom domain is optional; the included Vercel domain is enough to operate at zero cost. Vercel's current free-tier limits and commercial-use terms should be reviewed by the owner before launch.
+---
+
+## Launch checklist
+
+**Domain & SSL**
+- [ ] Attach the custom domain in Vercel (SSL is provisioned automatically).
+- [ ] Set `NEXT_PUBLIC_SITE_URL` to the final `https://` domain and redeploy.
+- [ ] Verify `https://<domain>/sitemap.xml`, `/robots.txt`, and a product OG card.
+- [ ] Old URLs redirect (301): `/shop`, `/product/*`, `/checkout`, `/collections/*`.
+
+**WhatsApp buy flow (primary)**
+- [ ] `src/config/store.ts` holds the real WhatsApp Business number (digits only, country code first).
+- [ ] Full path on a real phone: add → drawer → *Checkout on WhatsApp* → fill form → WhatsApp opens with the correct message → press Send → team receives it.
+- [ ] Message shows the right items, sizes, colours, quantities, note, and totals (compare against the cart screen).
+- [ ] `/order/[reference]` handoff loads in the same browser; *Open WhatsApp* and *Copy message* both work; bag clears only on *Clear bag*.
+- [ ] Invalid form fields focus the first error; no message opens on invalid submit.
+
+**Hosted checkout (secondary, test mode first)**
+- [ ] Shopify: test checkout with the test payment method; or Stripe: `sk_test_…` card `4242 4242 4242 4242`.
+- [ ] *Pay online instead* → hosted pay → `/cart/complete/` clears the bag; cancel returns to `/cart/` with the bag intact.
+- [ ] Switch to live keys; place one real low-value order end-to-end.
+
+**Tax & shipping**
+- [ ] Currency INR; GST/tax settings in Shopify or `STRIPE_AUTOMATIC_TAX`.
+- [ ] Shipping policy matches `[YOUR DAYS]` copy; threshold copy matches `FREE_SHIPPING_THRESHOLD`.
+- [ ] Returns window text is legally accurate on Shipping, FAQ, and product accordions.
+
+**Content & legal**
+- [ ] Replace every `[YOUR …]` / `[REPLACE …]` placeholder (list above).
+- [ ] Privacy + Terms reviewed with the real company name, address, and jurisdiction.
+- [ ] Contact form tested: `RESEND_API_KEY` set, sender domain verified, email arrives.
+- [ ] Newsletter endpoint tested with a real signup (consent line visible).
+
+**Analytics & consent**
+- [ ] GA4 + Meta Pixel IDs set; accept the cookie banner → network shows both beacons.
+- [ ] Decline → no analytics requests.
+- [ ] GA4 receives a `page_view` from the live domain; Pixel receives `PageView`.
+
+**Quality gate**
+- [ ] Lighthouse mobile on live URL: Perf 90+, A11y 95+, SEO 95+.
+- [ ] Keyboard pass: tab through nav → product page → size guide → drawer → checkout button; focus never lost.
+- [ ] `prefers-reduced-motion` honored (no preloader, no parallax).
+- [ ] 360 px and 1920 px spot checks; iOS Safari add-to-bag + drawer scroll.
+- [ ] `npm run typecheck` and `npm test` green; `npm run build` clean.
+
+---
 
 ## Project structure
 
 ```text
-public/
-  images/
-    products/
-      real/                   # 14 unchanged garment photographs + supplied logo
-    ...                       # earlier demo assets retained, no longer displayed
+public/images/products/real/   # 14 garment photos + supplied logo (checksums in docs/)
 src/
   app/
-    page.tsx                  # homepage
-    layout.tsx                # metadata, local fonts and shared shell
-    globals.css               # editorial design system
-    shop/page.tsx
-    product/[slug]/page.tsx
-    cart/page.tsx
-    checkout/page.tsx
-    order/[reference]/page.tsx
-    shipping/page.tsx
-    sitemap.ts
-    robots.ts
-    loading.tsx
-    error.tsx
-    not-found.tsx
+    page.tsx                   # approved homepage
+    layout.tsx                 # metadata, fonts, CookieConsent + Analytics
+    tees/page.tsx              # shop grid (server; filters/sort via query)
+    tees/[slug]/page.tsx       # product page (SSG, JSON-LD, revalidate=300)
+    cart/page.tsx              # full bag
+    cart/complete/page.tsx     # hosted-checkout return (clears bag)
+    about/ faq/ size-guide/ shipping/ contact/ privacy/ terms/ journal/
+    api/checkout/route.ts      # Shopify → Stripe hosted checkout
+    api/contact/route.ts       # Resend email to the client
+    sitemap.ts  robots.ts  not-found.tsx   # lost-polaroid 404
+    memory-home.css            # homepage + tees accent styles
   components/
-    layout/                   # wordmark, header, footer
-    home/                     # hero, collections, story, social
-    shop/                     # search/filter/sort experience
-    product/                  # cards, gallery and purchase controls
-    cart/                     # bag page, drawer, add notice, shared breakdown
-    checkout/                 # form, handoff and field components
-    ui/                       # motion reveal, quantity and real-catalogue notice
-  context/CartContext.tsx      # bag, Buy Now, drawer and add-notice state
-  data/products.ts             # PHOTO-BACKED INVENTORY / EDITABLE BUSINESS DETAILS
-  config/store.ts              # OWNER CONTACT / WHATSAPP CONFIG
+    home/  layout/  tees/  cart/  product/  contact/  journal/  analytics/
+  context/CartContext.tsx      # localStorage cart, note, drawer, add notice
+  context/useCheckout.ts       # shared beginCheckout / checkingOut / error
   lib/
-    cart.ts                   # trusted catalogue recovery, stock caps and reducer
-    pricing.ts                # THE pricing source of truth (₹600, free shipping, bundle)
-    order.ts                  # browser-local handoff drafts, including pending totals
-    products.ts               # request sizes, stock labels/caps, colour images, filters
-    utils.ts                  # INR formatting and stock-aware quantity clamping
-    validation.ts             # customer and Indian format validation
-    whatsapp.ts               # reference, message and wa.me URL
-    *.test.ts                 # unit tests
+    products.ts                # ← single source of catalogue data (swap here)
+    pricing.ts                 # every money figure
+    cart.ts                    # reducer, persistence, variant rules
+    shopify.ts checkout-client.ts  # hosted checkout
+    seo.ts  utils.ts  validation.ts  whatsapp.ts
+  data/products.ts  data/journal.ts  data/faq.ts
   types/index.ts
-  test/fixtures.ts             # test-only prices/stock, not storefront inventory
-docs/
-  PRODUCT_MIGRATION.md         # visual audit, catalogue mapping and verification
-  original-image-checksums.sha256
 ```
 
-## Order and privacy behavior
-
-- No order is sent to a backend and no payment is requested.
-- The bag and Buy Now selection are stored only in the customer's browser, using the existing v1 storage keys. Catalogue data is revalidated when storage is read; stale prices and malformed/unavailable items are not trusted. The new `mm-real-*` ID namespace prevents retired demonstration entries from silently turning into unrelated real products.
-- Order totals are recomputed from the shared pricing function on every quantity change or removal; a saved draft with edited totals is rejected when reopened. Requested sizes and pictured colours are not a stock reservation.
-- Submitting checkout creates a browser-local handoff draft and asks the browser to open WhatsApp with a prepared message. If a popup is blocked, the handoff page provides reopen and copy controls.
-- Opening WhatsApp is **not** presented as a successful order. The customer must press Send, and the owner must confirm availability, final charges and acceptance.
-- The main bag is intentionally retained after handoff. The customer can explicitly clear it from the handoff page. Buy Now never clears pre-existing bag contents.
-- Order drafts are not secure server-side order records. Clearing browser storage removes them. Do not treat order references as authenticated or unique across every device.
+---
 
 ## Verification
 
-The implementation passes **141 tests across 11 files**, strict TypeScript checking and an optimized production build with all 13 product routes prerendered. Tests cover original/copy checksums, catalogue mapping, colour-specific galleries/thumbnails, search/sorting, the 1–10 tee pricing table (`₹600 → ₹4,800 subtotal, −₹600 once, ₹4,200 final`), stock caps, persisted recovery, invalid checkout input, the exact WhatsApp order format, final-amount parity between the cart, checkout and message, order references, the add-to-bag notice and the drawer/cart breakdowns.
+```bash
+npm run typecheck   # 0 errors
+npm test            # 117 passed
+npm run build       # 38 routes, all prerendered except API
+```
 
-This round's verification also started the production server and checked every route (`/`, `/shop`, `/cart`, `/checkout`, `/shipping`, all product pages) for HTTP 200 and for the ₹600 / ₹1,200 / stock-label / free-shipping markup. The cart drawer, add-to-bag notice, cart page and shared breakdown were rendered and asserted with seeded cart states (1, 4 and 8 tees, empty bag, mobile-width panel classes). No headless browser was available in this environment, so the pixel-level mobile layout and real WhatsApp send should still be spot-checked once in a phone browser; earlier 375/320 px checks were made against the previous build.
+Manual test path: home → Quick-add on a chapter card → drawer opens with item → `/tees` filter + sort → product page (swatch recolour, size, size guide, **Buy on WhatsApp** → `/checkout/` form) → back → cart page edit + note → *Checkout on WhatsApp* → submit opens WhatsApp with the itemised message → `/order/MM-…` handoff → *Clear bag*. Secondary: *Pay online instead* → hosted test payment → `/cart/complete/` → bag empty. Decline cookie banner → no GA/Pixel requests.
 
-For release, repeat these browser journeys with the owner's real configuration:
+---
 
-1. Homepage → product → required size → Add to bag → cart.
-2. Homepage → product → Buy Now → direct checkout; verify the old bag remains intact.
-3. Increase/decrease quantities and remove a variant.
-4. Refresh the cart and verify every variant and quantity persists.
-5. Submit empty/invalid checkout data and verify focused field errors.
-6. Submit valid data with the configured owner number; verify the WhatsApp message's `FINAL AMOUNT PAYABLE` matches the checkout summary exactly for 1, 3, 4, 5 and 8 tees.
-7. Test popup-blocked reopen and copy-message fallbacks.
-8. Open/close mobile navigation and every mobile menu link.
-9. Visit an empty bag and an unknown product URL.
-10. Verify sold-out products cannot be added and quantities stop at the configured stock.
-11. On the two-colour polo, switch the gallery and colour selector in both directions; check the matching bag/checkout photo.
-12. Verify all root originals with `sha256sum -c docs/original-image-checksums.sha256`.
+## Notes on scope
 
-Run `npm test && npm run typecheck && npm run build` before every deployment.
-
-
-## Phase 2 — homepage motion and Memory Wall
-
-Phase 2 implementation is being delivered in the requested sequence. Current work and boundaries are documented in **[docs/PHASE_2_IMPLEMENTATION.md](docs/PHASE_2_IMPLEMENTATION.md)**, including per-step before/after notes, the setup instructions, required owner assets, and quality checks not yet measured. Steps 1–9 have implementation on the active branch. The existing polished 404 and 1200×630 OG assets were retained; production Supabase/Auth/Resend configuration and any payment-provider commerce still require owner setup.
-
-For live Memory Wall, Memory Tag accounts and newsletter sign-up, configure the public Supabase URL/anon key and server-only service-role variables described in `.env.example`, then apply migrations `202612200001_memory_tag_and_wall.sql`, `202612200002_tag_ownership_flows.sql` and `202612200003_newsletter_double_opt_in.sql` in order. Configure Supabase Auth email redirect/SMTP settings, provision each tag with a private one-time claim code, and configure a verified Resend sender plus server API key for newsletter confirmations. See the implementation guide for exact setup. Without configuration, the Wall stays in placeholder/demo mode, tag accounts are unavailable and newsletter submissions return a setup message. New Wall submissions require manual review in Supabase; an admin moderation UI is not included.
+- **No Supabase/Postgres/accounts.** Nothing is stored server-side by this app: cart and consent live in the browser; orders live in Shopify/Stripe.
+- **No heavy 3D.** React Three Fiber and garment scans were deliberately skipped; the gallery's SVG/zoom experience leaves a clean seam for a future 3D viewer.
+- **Reviews are never synthesised** — the block ships as a labelled placeholder.
+- Supplied originals (photos, logo) are preserved byte-identical; see `docs/original-image-checksums.sha256`.

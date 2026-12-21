@@ -1,11 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { QuickView } from "@/components/product/QuickView";
 import type { Product } from "@/types";
 import { getAvailabilityLabel, getProductImageAlt, getStockScarcity } from "@/lib/products";
-import { ORIGINAL_UNIT_PRICE, UNIT_PRICE } from "@/lib/pricing";
-import { FRAME_PRODUCT_ID, FRAME_SIZE_PRICES } from "@/data/frame-pricing";
 import { productDisplayTitle } from "@/lib/seo";
 import { formatINR } from "@/lib/utils";
 
@@ -16,7 +13,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
 
   return (
     <article className="group min-w-0">
-      <Link href={`/product/${product.slug}`} className="block">
+      <Link href={`/tees/${product.slug}/`} className="block">
         <div className="product-card-media relative aspect-[4/5] overflow-hidden border border-ink/10 bg-[#e9e5dc] transition-colors duration-500 group-hover:bg-[#e4dfd4]">
           <Image
             src={product.images[0]}
@@ -57,15 +54,11 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           <h3 className="text-[12px] font-semibold uppercase leading-snug tracking-[-0.015em] sm:text-sm">{title}</h3>
           <p className="mt-1.5 text-[9px] uppercase tracking-[0.1em] text-muted sm:text-[10px]">{product.category}</p>
           <p className="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-xs tabular-nums sm:text-sm">
-            <span className="font-semibold text-ink">{product.id === FRAME_PRODUCT_ID ? `From ${formatINR(product.price ?? 0)}` : formatINR(UNIT_PRICE)}</span>
-            {product.id !== FRAME_PRODUCT_ID && <>
-              <span className="text-[11px] text-muted line-through sm:text-xs">{formatINR(ORIGINAL_UNIT_PRICE)}</span>
-              <span className="ml-0.5 text-[7px] font-semibold uppercase tracking-[0.1em] text-muted">50% off</span>
-            </>}
+            <span className="font-semibold text-ink">{product.price != null ? formatINR(product.price) : "Price to confirm"}</span>
+            {product.compareAtPrice != null && product.compareAtPrice > (product.price ?? 0) && (
+              <span className="text-[11px] text-muted line-through sm:text-xs">{formatINR(product.compareAtPrice)}</span>
+            )}
           </p>
-          {product.id === FRAME_PRODUCT_ID && <ul className="mt-2 space-y-1 text-[10px] leading-relaxed text-muted" aria-label="Frame sizes and prices">
-            {Object.entries(FRAME_SIZE_PRICES).map(([size, price]) => <li key={size}>{size} · {formatINR(price)}</li>)}
-          </ul>}
         </div>
       </Link>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-2">
@@ -75,7 +68,6 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           ))}
           <span className="text-[9px] text-muted">{product.availableColors.length} {product.availableColors.length === 1 ? "colour" : "colours"}</span>
         </div>
-        <QuickView product={product} />
       </div>
     </article>
   );

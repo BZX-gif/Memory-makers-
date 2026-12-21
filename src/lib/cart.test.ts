@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { products } from "@/data/products";
-import { BUY_NOW_STORAGE_KEY, CART_STORAGE_KEY, cartItemKey, cartReducer, createCartItem, normalizeCartItems, readStoredBuyNow, readStoredCart, remainingStockForProduct } from "@/lib/cart";
+import { CART_STORAGE_KEY, cartItemKey, cartReducer, createCartItem, normalizeCartItems, readStoredCart, remainingStockForProduct } from "@/lib/cart";
 import { lowStockProduct, memoryStorage, multiColorProduct as product, picturedProduct, soldOutProduct, untrackedStockProduct } from "@/test/fixtures";
 import type { CartItem, Product } from "@/types";
 import { getSizeOptions } from "@/lib/products";
@@ -100,17 +100,23 @@ describe("cart variants and quantities", () => {
     expect(createCartItem(verified, "S", verified.availableColors[0])).toBeNull();
   });
 
-  it.each([-1, NaN, Infinity, undefined, "100", 0])("ignores a tampered catalogue price %s and keeps ₹600", (price) => {
+  it.each([-1, NaN, Infinity, undefined, "100"])("refuses a product without a confirmed price (%s)", (price) => {
     const invalid = { ...product, price } as Product;
-    expect(createCartItem(invalid, "M", blue)?.price).toBe(UNIT_PRICE);
+    expect(createCartItem(invalid, "M", blue)).toBeNull();
+  });
+
+  it("trusts the catalogue price as the single source of truth", () => {
+    const custom = { ...product, price: 899, compareAtPrice: 1499 };
+    expect(createCartItem(custom, "M", blue)?.price).toBe(899);
+    expect(createCartItem(custom, "M", blue)?.compareAtPrice).toBe(1499);
   });
 });
 
 describe("cart totals and persistence", () => {
   it("produces the documented totals from real cart items", () => {
     const item = createCartItem(picturedProduct, "M", picturedProduct.availableColors[0], 4)!;
-    expect(calculateOrderTotals([item])).toMatchObject({ itemCount: 4, subtotal: 2400, bundleDiscount: 600, shipping: 0, total: 1800 });
-    expect(calculateOrderTotals([{ ...item, quantity: 8 }]).total).toBe(4200);
+    expect(calculateOrderTotals([item])).toMatchObject({ itemCount: 4, subtotal: 2400, shipping: 0, total: 2400 });
+    expect(calculateOrderTotals([{ ...item, quantity: 8 }]).total).toBe(4800);
   });
 
   it("drops malformed and retired entries", () => {
@@ -149,31 +155,14 @@ describe("cart totals and persistence", () => {
   });
 
   it.each(["invalid-json", "null", "[]", "42", '{"items":"bad"}'])("recovers safely from corrupt storage: %s", (value) => {
-    const storage = memoryStorage({ [CART_STORAGE_KEY]: value, [BUY_NOW_STORAGE_KEY]: value });
+    const storage = memoryStorage({ [CART_STORAGE_KEY]: value });
     expect(readStoredCart(storage)).toEqual([]);
-    expect(readStoredBuyNow(storage)).toBeNull();
-  });
-
-  it("keeps Buy Now independent from the main bag and preserves its colour", () => {
-    const bagItem = createCartItem(picturedProduct, "M", picturedProduct.availableColors[0])!;
-    const buyNowItem = createCartItem(product, "L", grey, 2)!;
-    const bag = JSON.stringify({ version: 1, items: [bagItem] });
-    const storage = memoryStorage({ [CART_STORAGE_KEY]: bag, [BUY_NOW_STORAGE_KEY]: JSON.stringify(buyNowItem) });
-    expect(readStoredBuyNow(storage, [product])).toEqual(buyNowItem);
-    expect(readStoredCart(storage, [picturedProduct])).toEqual([bagItem]);
-    expect(storage.getItem(CART_STORAGE_KEY)).toBe(bag);
-  });
-
-  it("drops a retired Buy Now item rather than mapping it to a new garment", () => {
-    const storage = memoryStorage({ [BUY_NOW_STORAGE_KEY]: JSON.stringify({ productId: "mm-001", size: "M", color: { name: "Washed Black" } }) });
-    expect(readStoredBuyNow(storage)).toBeNull();
   });
 
   it("handles storage read failures", () => {
     const storage = memoryStorage();
     storage.getItem = () => { throw new Error("Storage denied"); };
     expect(readStoredCart(storage)).toEqual([]);
-    expect(readStoredBuyNow(storage)).toBeNull();
   });
 
   it("rebuilds a refreshed cart with the same totals", () => {
@@ -182,27 +171,5 @@ describe("cart totals and persistence", () => {
     const restored: CartItem[] = readStoredCart(storage);
     expect(restored).toEqual([item]);
     expect(calculateOrderTotals(restored).total).toBe(calculateOrderTotals([item]).total);
-  });
-});
-
-describe("custom memory designs", () => {
-  const design = { text: "The night we won", year: 2024, tagNumber: "MM-4812" };
-  const vermilion = { name: "Vermilion", hex: "#FF5A36" };
-
-  it("creates a policy-priced, size-specific custom tee", async () => {
-    const { createCustomMemoryCartItem, CUSTOM_MEMORY_PRODUCT_ID } = await import("@/lib/cart");
-    const item = createCustomMemoryCartItem(design, vermilion, "L", 2)!;
-    expect(item).toMatchObject({ productId: CUSTOM_MEMORY_PRODUCT_ID, size: "L", price: UNIT_PRICE, quantity: 2, customization: design });
-  });
-
-  it("rejects malformed designs and normalizes persisted customizations", async () => {
-    const { createCustomMemoryCartItem, normalizeCartItems } = await import("@/lib/cart");
-    expect(createCustomMemoryCartItem({ ...design, tagNumber: "bad" }, vermilion)).toBeNull();
-    expect(createCustomMemoryCartItem({ ...design, year: 1800 }, vermilion)).toBeNull();
-    expect(createCustomMemoryCartItem(design, { name: "bad", hex: "red" })).toBeNull();
-    const item = createCustomMemoryCartItem(design, vermilion)!;
-    const normalized = normalizeCartItems([{ ...item, price: 1, name: "tampered" }]);
-    expect(normalized).toHaveLength(1);
-    expect(normalized[0]).toMatchObject({ price: UNIT_PRICE, name: "Your Memory Tee · The night we won", customization: design });
   });
 });

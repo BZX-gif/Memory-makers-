@@ -1,5 +1,4 @@
 import type { Product, ProductCategory } from "@/types";
-import { FRAME_PRODUCT_ID, FRAME_SIZE_PRICES } from "@/data/frame-pricing";
 
 /**
  * REAL-PHOTO CATALOGUE — owner-editable, no database required.
@@ -7,8 +6,9 @@ import { FRAME_PRODUCT_ID, FRAME_SIZE_PRICES } from "@/data/frame-pricing";
  * All descriptions refer only to visible artwork, colours and garment features.
  * "Sample NN" names are descriptive editing labels, NOT official product names.
  *
- * PRICING: every tee is ₹600 (compareAtPrice ₹1,200); frame prices vary by size. These fields are for
- * display; all totals are produced by src/lib/pricing.ts.
+ * PRICING: every tee is ₹600 (compareAtPrice ₹1,200). These fields are for
+ * display; all totals are produced by src/lib/pricing.ts. Once Shopify is
+ * connected, live product data overrides this local JSON (see src/lib/products.ts).
  *
  * STOCK: `stock` is a manually configured units-available figure used for the
  * scarcity label and the quantity limit. It is NOT live warehouse inventory —
@@ -75,6 +75,9 @@ export const products: Product[] = [
     featured: false,
     inStock: true,
     stock: 5,
+    // Example of size-level stock: disable sold-out sizes in the selector.
+    // Edit this list as sizes sell out; remove it when everything is stocked.
+    soldOutSizes: ["XXL"],
     details: ["Short sleeves and a crew neckline", "Hat, goggles and flame front graphic", "Material, fit and measurements: awaiting owner confirmation"],
   },
   {
@@ -244,29 +247,13 @@ export const products: Product[] = [
     stock: 5,
     details: ["Short sleeves and a crew neckline", "Pink-and-white Sukuna character front print", "Material, fit and measurements: awaiting owner confirmation"],
   },
-  {
-    id: FRAME_PRODUCT_ID,
-    slug: "personalised-couple-photo-frame",
-    name: "Personalised couple photo frame",
-    description: "A personalised black photo frame featuring a couple's photograph, names and date. The image shows an example design; share your personalisation details with the team on WhatsApp.",
-    price: Math.min(...Object.values(FRAME_SIZE_PRICES)),
-    compareAtPrice: null,
-    images: [`${real}/personalised-couple-frame.png`],
-    category: "Photo Frames",
-    availableSizes: Object.keys(FRAME_SIZE_PRICES),
-    availableColors: [{ name: "Black", hex: "#171716", image: `${real}/personalised-couple-frame.png` }],
-    featured: true,
-    inStock: null,
-    stock: null,
-    details: ["Personalised with your photograph, names and date", "Available in three sizes", "Share your photo and personalisation details on WhatsApp"],
-  },
 ];
 
-export const featuredProducts = products.filter((product) => product.featured).sort((a, b) => Number(b.id === FRAME_PRODUCT_ID) - Number(a.id === FRAME_PRODUCT_ID));
+/** Array order is the catalogue's "newest first" order used by sorting. */
+export const featuredProducts = products.filter((product) => product.featured);
 export const heroProduct = products.find((product) => product.id === "mm-real-14") ?? products[0];
 
 export const categoryDescriptions: Record<ProductCategory, string> = {
-  "Photo Frames": "Personalised photo frames for your special memories.",
   "Graphic Tees": "Character graphics on the pictured crew-neck T-shirts.",
   "Graphic Polos": "Front artwork, fold-down collars and button plackets.",
   "Stand-Collar Tees": "Character prints on the pictured upright-collar styles.",
@@ -276,12 +263,13 @@ export function getProductBySlug(slug: string) {
   return products.find((product) => product.slug === slug);
 }
 
-export function getRelatedProducts(product: Product, limit = 4) {
+export function getRelatedProducts(product: Product, limit = 3) {
   return products
-    .filter((candidate) => candidate.id !== product.id && (candidate.category === "Photo Frames") === (product.category === "Photo Frames"))
+    .filter((candidate) => candidate.id !== product.id)
     .sort((a, b) => {
       const categoryScore = Number(b.category === product.category) - Number(a.category === product.category);
-      return categoryScore || a.name.localeCompare(b.name);
+      const featuredScore = Number(b.featured) - Number(a.featured);
+      return categoryScore || featuredScore || a.name.localeCompare(b.name);
     })
     .slice(0, limit);
 }

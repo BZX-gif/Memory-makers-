@@ -131,6 +131,11 @@ img {
     @apply inline-flex items-center gap-3 border-b border-current pb-1 text-[11px] font-semibold uppercase tracking-[0.15em] transition-opacity hover:opacity-55;
   }
 
+  /* Primary commerce pill: vermilion fill with ink text (brand accent). */
+  .button-vermilion {
+    @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-full border border-[#ff5a36] bg-[#ff5a36] px-8 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#14110f] transition-all duration-300 hover:-translate-y-0.5 hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0;
+  }
+
   .field-label {
     @apply mb-2 block text-[11px] font-semibold uppercase tracking-[0.12em];
   }

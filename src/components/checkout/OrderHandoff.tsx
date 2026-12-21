@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, MessageCircle, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Check, Copy, MessageCircle, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,14 +8,13 @@ import { useEffect, useState } from "react";
 import { useCart } from "@/context/CartContext";
 import { readOrderDraft } from "@/lib/order";
 import { calculateLineTotal, SHIPPING_LABEL } from "@/lib/pricing";
-import { formatINR } from "@/lib/utils";
-import { getDisplayTitle } from "@/lib/seo";
+import { formatINR, getDisplayTitle } from "@/lib/utils";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { OrderDraft } from "@/types";
 
 export function OrderHandoff({ reference }: { reference: string }) {
   const router = useRouter();
-  const { clearCart, clearBuyNow } = useCart();
+  const { clearCart } = useCart();
   const [draft, setDraft] = useState<OrderDraft | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -47,9 +46,8 @@ export function OrderHandoff({ reference }: { reference: string }) {
   };
 
   const finish = () => {
-    if (draft?.source === "cart") clearCart();
-    if (draft?.source === "buy-now") clearBuyNow();
-    router.push("/shop");
+    clearCart();
+    router.push("/tees/");
   };
 
   if (!loaded) {
@@ -136,7 +134,6 @@ export function OrderHandoff({ reference }: { reference: string }) {
           </ul>
           <dl className="space-y-2 border-t border-ink/15 pt-5 text-[10px]">
             <div className="flex justify-between gap-3"><dt className="text-muted">Subtotal</dt><dd className="font-medium tabular-nums">{formatINR(draft.subtotal)}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-muted">Bundle discount</dt><dd className="font-medium tabular-nums">−{formatINR(draft.bundleDiscount)}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-muted">Shipping</dt><dd className="font-semibold uppercase tracking-[0.08em]">{SHIPPING_LABEL}</dd></div>
           </dl>
           <div className="mt-4 flex items-end justify-between gap-3 border-t border-ink/20 pt-4">
@@ -154,8 +151,7 @@ export function OrderHandoff({ reference }: { reference: string }) {
       <div className="mt-14 flex flex-col justify-between gap-5 border-t border-ink/15 pt-7 sm:flex-row sm:items-center">
         <p className="max-w-md text-[10px] leading-5 text-muted">Your main bag is intentionally kept until you choose to clear it. This prevents losing pieces if WhatsApp did not open or you did not press Send.</p>
         <button type="button" onClick={finish} className="text-link shrink-0">
-          {draft.source === "cart" ? <ShoppingBag size={14} /> : <ArrowRight size={14} />}
-          {draft.source === "cart" ? "Clear bag & return to shop" : "Finish & return to shop"}
+          <ShoppingBag size={14} /> Clear bag & return to shop
         </button>
       </div>
     </div>

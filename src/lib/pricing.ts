@@ -1,121 +1,122 @@
-import { FRAME_PRODUCT_ID, FRAME_SIZE_PRICES } from "@/data/frame-pricing";
-
 /**
  * THE ONLY PRICING SOURCE OF TRUTH.
  *
- * Product cards, product pages, quick view, the cart drawer, the cart page,
- * checkout, saved order drafts and the WhatsApp message all read their money
- * values from this file. Never hardcode a rupee amount in a component.
+ * Product cards, product pages, the cart drawer, the cart page, checkout and
+ * every money figure on the site read their values from this file (or from the
+ * catalogue's per-product price). Never hardcode a rupee amount in a component.
  *
  * Rules:
- *  - Every T-shirt sells for ₹600 (original ₹1,200); frame prices vary by size.
- *  - Shipping is always free.
- *  - 4 or more tees unlock exactly one ₹600 bundle discount per order.
- *    The discount is never multiplied — 8 tees still get one ₹600 discount.
+ *  - Display fallback price: ₹600 per tee (MRP ₹1,200). The catalogue's own
+ *    `price` / `compareAtPrice` fields win when present, so Shopify stays the
+ *    source of truth once connected.
+ *  - Shipping is free when FREE_SHIPPING_THRESHOLD is null (the current
+ *    default). Set it to a rupee amount — [YOUR THRESHOLD] from the client —
+ *    and orders below it are charged SHIPPING_FEE while the cart shows a
+ *    free-shipping progress bar.
+ *  - Hosted checkout (Shopify or Stripe) is the only place payment happens;
+ *    this module never collects money itself.
  */
 
 export const UNIT_PRICE = 600;
 export const ORIGINAL_UNIT_PRICE = 1200;
-export const BUNDLE_QUANTITY = 4;
-export const BUNDLE_DISCOUNT = 600;
+
+/**
+ * [YOUR THRESHOLD] — free-shipping threshold in rupees.
+ * null = free shipping on every order (progress bar shows it as unlocked).
+ * Example: 1499 → orders under ₹1,499 are charged SHIPPING_FEE.
+ */
+export const FREE_SHIPPING_THRESHOLD: number | null = null;
+
+/** Flat fee charged below FREE_SHIPPING_THRESHOLD when a threshold is set. */
 export const SHIPPING_FEE = 0;
 export const SHIPPING_LABEL = "FREE";
 
 /** Maximum quantity a customer may hold of any single variant. */
 export const MAX_LINE_QUANTITY = 10;
 
-export type PriceableItem = { quantity: number; productId?: string; size?: string };
+export type PriceableItem = {
+  quantity: number;
+  /** Line price in INR; falls back to UNIT_PRICE when absent. */
+  price?: number;
+  /** Display-only MRP for savings maths. */
+  compareAtPrice?: number;
+  productId?: string;
+};
 
-/** Resolve prices from catalogue policy, never persisted browser values. */
-export function unitPrice(item: Pick<PriceableItem, "productId" | "size">): number {
-  if (item.productId === FRAME_PRODUCT_ID) return FRAME_SIZE_PRICES[item.size ?? ""] ?? 0;
-  return UNIT_PRICE;
+function safeQuantity(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return 0;
+  return Math.min(MAX_LINE_QUANTITY * 50, Math.max(0, Math.floor(value)));
 }
-export function originalUnitPrice(item: Pick<PriceableItem, "productId" | "size">): number {
-  return item.productId === FRAME_PRODUCT_ID ? unitPrice(item) : ORIGINAL_UNIT_PRICE;
+
+function safePrice(value: unknown): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) return null as unknown as number;
+  return Math.round(value);
 }
-export function productSizePrice(productId: string, size: string): number {
-  return unitPrice({ productId, size });
+
+/** Catalogue unit price × quantity. */
+export function calculateLineTotal(item: PriceableItem): number {
+  const price = typeof item?.price === "number" && Number.isFinite(item.price) && item.price >= 0 ? item.price : UNIT_PRICE;
+  return safeQuantity(item?.quantity) * price;
+}
+
+/** The MRP line total, used only for "you save" displays. */
+export function calculateOriginalLineTotal(item: PriceableItem): number {
+  const price =
+    typeof item?.compareAtPrice === "number" && Number.isFinite(item.compareAtPrice) && item.compareAtPrice > 0
+      ? item.compareAtPrice
+      : ORIGINAL_UNIT_PRICE;
+  return safeQuantity(item?.quantity) * price;
+}
+
+/** Shipping for a subtotal under the configured free-shipping policy. */
+export function shippingForSubtotal(subtotal: number): number {
+  if (FREE_SHIPPING_THRESHOLD === null) return 0;
+  return subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
 }
 
 export interface OrderTotals {
   /** Total number of items in the order. */
   itemCount: number;
-  /** Only apparel counts toward the tee bundle. */
-  teeCount: number;
-  /** Sum of line totals, before any bundle reward. */
+  /** Sum of line totals, before shipping. */
   subtotal: number;
-  /** Exactly ₹600 when 4+ tees are present, otherwise ₹0. */
-  bundleDiscount: number;
-  /** Always ₹0 — shipping is free on every order. */
+  /** Shipping charged under the current free-shipping policy. */
   shipping: number;
-  /** subtotal − bundleDiscount + shipping. */
+  /** subtotal + shipping. */
   total: number;
-  /** How many more tees unlock the ₹600 reward. */
-  bundleRemaining: number;
-  /** True once the order qualifies for the bundle reward. */
-  bundleUnlocked: boolean;
-  /** Bundle progress from 0 to 1, for progress indicators. */
-  bundleProgress: number;
-  /** Tee savings against original prices, plus the bundle reward. */
+  /** How many rupees remain before free shipping (0 when unlocked). */
+  freeShippingRemaining: number;
+  /** Free-shipping progress from 0 to 1, for progress indicators. */
+  freeShippingProgress: number;
+  /** True when the order ships free (always true with no threshold). */
+  freeShippingUnlocked: boolean;
+  /** MRP savings across the bag, plus nothing else. */
   savings: number;
 }
 
-function safeQuantity(value: unknown): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) return 0;
-  return Math.min(MAX_LINE_QUANTITY, Math.max(0, Math.floor(value)));
-}
-
-/** Catalogue unit price × quantity. */
-export function calculateLineTotal(item: PriceableItem): number {
-  return safeQuantity(item?.quantity) * unitPrice(item ?? {});
-}
-
-/** The same value as the product page, used on every list surface. */
-export function calculateOriginalLineTotal(item: PriceableItem): number {
-  return safeQuantity(item?.quantity) * originalUnitPrice(item ?? {});
-}
-
 /**
- * Shared, pure calculation used by the cart, checkout, order drafts and the
- * WhatsApp message. Safe for malformed or tampered item arrays.
+ * Shared, pure calculation used by the cart, the notice, the drawer and the
+ * checkout handoff. Safe for malformed or tampered item arrays.
  */
 export function calculateOrderTotals(items: readonly PriceableItem[]): OrderTotals {
-  const itemCount = Array.isArray(items)
-    ? items.reduce<number>((total, item) => total + safeQuantity(item?.quantity), 0)
-    : 0;
-
   const safeItems = Array.isArray(items) ? items : [];
-  const teeCount = safeItems.reduce<number>((total, item) => total + (item?.productId === FRAME_PRODUCT_ID ? 0 : safeQuantity(item?.quantity)), 0);
+  const itemCount = safeItems.reduce<number>((total, item) => total + safeQuantity(item?.quantity), 0);
   const subtotal = safeItems.reduce((total, item) => total + calculateLineTotal(item), 0);
-  const bundleUnlocked = teeCount >= BUNDLE_QUANTITY;
-  const bundleDiscount = bundleUnlocked ? BUNDLE_DISCOUNT : 0;
-  const shipping = SHIPPING_FEE;
-  const total = Math.max(0, subtotal - bundleDiscount + shipping);
-  const bundleRemaining = Math.max(0, BUNDLE_QUANTITY - teeCount);
+  const shipping = shippingForSubtotal(subtotal);
+  const total = Math.max(0, subtotal + shipping);
+
+  const freeShippingUnlocked = FREE_SHIPPING_THRESHOLD === null || subtotal >= FREE_SHIPPING_THRESHOLD;
+  const freeShippingRemaining = FREE_SHIPPING_THRESHOLD === null ? 0 : Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
 
   return {
     itemCount,
     subtotal,
-    bundleDiscount,
     shipping,
     total,
-    bundleRemaining,
-    bundleUnlocked,
-    bundleProgress: Math.min(1, teeCount / BUNDLE_QUANTITY),
-    teeCount,
-    savings: safeItems.reduce((total, item) => total + calculateOriginalLineTotal(item) - calculateLineTotal(item), 0) + bundleDiscount,
+    freeShippingRemaining,
+    freeShippingProgress:
+      FREE_SHIPPING_THRESHOLD === null ? 1 : Math.min(1, subtotal / FREE_SHIPPING_THRESHOLD),
+    freeShippingUnlocked,
+    savings: safeItems.reduce((total, item) => total + calculateOriginalLineTotal(item) - calculateLineTotal(item), 0),
   };
 }
 
-/** Human copy for the bundle reward, shared by every surface. */
-export function bundleMessage(totals: OrderTotals) {
-  if (totals.teeCount === 0) {
-    return `Add ${BUNDLE_QUANTITY} tees and unlock ₹${BUNDLE_DISCOUNT} off.`;
-  }
-  if (totals.bundleUnlocked) {
-    return `Your ₹${BUNDLE_DISCOUNT} discount has been applied.`;
-  }
-  const noun = totals.bundleRemaining === 1 ? "tee" : "tees";
-  return `Add ${totals.bundleRemaining} more ${noun} and unlock ₹${BUNDLE_DISCOUNT} off.`;
-}

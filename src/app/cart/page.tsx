@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { CartView } from "@/components/cart/CartView";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Your Shopping Bag",
-  description: "Review your MEMORY MAKERS pieces, selected sizes and colours, update quantities and continue to WhatsApp checkout.",
-  robots: { index: false, follow: true },
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/cart",
+  title: "Your Bag",
+  description: "Review your MEMORY MAKERS pieces, sizes and colours, then continue to the WhatsApp checkout.",
+  noindex: true,
+});
 
 export default function CartPage() {
   return <CartView />;

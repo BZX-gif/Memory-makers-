@@ -3,9 +3,8 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, X } from "lucide-react";
 import { useEffect } from "react";
-import { BundleProgress } from "@/components/cart/BundleProgress";
+import { ShippingProgress } from "@/components/cart/ShippingProgress";
 import { useCart } from "@/context/CartContext";
-import { BUNDLE_DISCOUNT, BUNDLE_QUANTITY, bundleMessage } from "@/lib/pricing";
 import { formatINR } from "@/lib/utils";
 
 const VISIBLE_MS = 8000;
@@ -67,34 +66,14 @@ export function AddToCartNotice() {
               </button>
             </div>
 
-            <h2 className="mt-3 text-xl font-semibold uppercase leading-none tracking-[-0.04em]">
-              {totals.bundleUnlocked ? "Reward unlocked." : "Good choice."}
-            </h2>
-            {totals.teeCount > 0 ? <p className="mt-2 text-[11px] leading-relaxed text-muted">{bundleMessage(totals)}</p> : <p className="mt-2 text-[11px] leading-relaxed text-muted">Your frame is in the bag. Share your personalisation details on WhatsApp.</p>}
+            <h2 className="mt-3 text-xl font-semibold uppercase leading-none tracking-[-0.04em]">Good choice.</h2>
+            <p className="mt-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink/80">{addNotice.productName}</p>
+            <p className="mt-2 text-[11px] leading-relaxed text-muted">
+              {totals.itemCount} {totals.itemCount === 1 ? "piece" : "pieces"} in the bag · Subtotal{" "}
+              <span className="font-semibold tabular-nums text-ink">{formatINR(totals.subtotal)}</span>
+            </p>
 
-            {totals.teeCount > 0 && <BundleProgress totals={totals} className="mt-4" showMessage={false} />}
-
-            <div className="mt-4 flex items-center justify-between gap-3 border-t border-ink/15 pt-3 text-[10px] uppercase tracking-[0.08em]">
-              <span className="text-muted">
-                {totals.teeCount > 0 ? `${totals.teeCount} ${totals.teeCount === 1 ? "tee" : "tees"} · ${String(Math.min(totals.teeCount, BUNDLE_QUANTITY)).padStart(2, "0")}/${String(BUNDLE_QUANTITY).padStart(2, "0")}` : `${totals.itemCount} ${totals.itemCount === 1 ? "item" : "items"}`}
-              </span>
-              <span className="text-muted">
-                Subtotal <span className="ml-1 font-semibold tabular-nums text-ink">{formatINR(totals.subtotal)}</span>
-              </span>
-            </div>
-
-            {totals.bundleUnlocked && (
-              <dl className="mt-3 space-y-1.5 border border-ink/15 bg-chalk px-3 py-2.5 text-[10px]">
-                <div className="flex justify-between gap-3">
-                  <dt className="text-muted">Bundle discount</dt>
-                  <dd className="font-medium tabular-nums">−{formatINR(totals.bundleDiscount)}</dd>
-                </div>
-                <div className="flex justify-between gap-3">
-                  <dt className="font-semibold uppercase tracking-[0.06em]">Payable</dt>
-                  <dd className="font-semibold tabular-nums">{formatINR(totals.total)}</dd>
-                </div>
-              </dl>
-            )}
+            <ShippingProgress totals={totals} className="mt-4" showMessage={false} />
 
             <div className="mt-4 flex items-center justify-between gap-3">
               <button
@@ -112,12 +91,6 @@ export function AddToCartNotice() {
                 View bag <ArrowRight size={13} aria-hidden="true" />
               </button>
             </div>
-
-            {totals.teeCount > 0 && !totals.bundleUnlocked && (
-              <p className="mt-3 text-[9px] uppercase tracking-[0.1em] text-muted">
-                {formatINR(BUNDLE_DISCOUNT)} off automatically at {BUNDLE_QUANTITY} tees
-              </p>
-            )}
           </motion.section>
         )}
       </AnimatePresence>

@@ -8,10 +8,18 @@ import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
   path: "/size-guide",
-  title: "Size Guide — How to Measure & Request the Right Size",
+  title: "Size Guide — How to Measure the Right Fit",
   description:
-    "Measure chest, length and sleeve in three steps with a tape measure, then send your numbers with the order request. Sizes here are requests confirmed by the team, never guessed.",
+    "Measure chest, length and sleeve in three steps with a tape measure, then match the numbers to S–XXL. Verified garment measurements land in [YOUR SIZE CHART].",
 });
+
+const sizeChart = [
+  { size: "S", chest: "—", length: "—", sleeve: "—" },
+  { size: "M", chest: "—", length: "—", sleeve: "—" },
+  { size: "L", chest: "—", length: "—", sleeve: "—" },
+  { size: "XL", chest: "—", length: "—", sleeve: "—" },
+  { size: "XXL", chest: "—", length: "—", sleeve: "—" },
+];
 
 const steps = [
   {
@@ -96,14 +104,14 @@ export default function SizeGuidePage() {
               Fit starts<br /><span className="font-serif font-normal normal-case italic tracking-normal">with a tape.</span>
             </h1>
             <p className="mt-7 max-w-sm text-sm leading-7 text-muted">
-              Verified garment measurements are still being finalised by the owner, so this site does not
-              publish a size chart it cannot stand behind. Instead: measure a tee you love, send the numbers,
-              and the team matches them to the nearest available size before accepting your order.
+              Sizes S to XXL are chosen on each product page — sold-out sizes are disabled at checkout. Measure a tee
+              you already love, compare it with the table, and size up if you are between sizes.
             </p>
             <div className="mt-8 flex flex-col gap-3">
+              <Link href="/tees/" className="button-vermilion self-start">Shop the tees <ArrowRight size={14} aria-hidden="true" /></Link>
               {whatsappUrl && (
-                <a href={whatsappUrl} target="_blank" rel="noreferrer" className="button-dark self-start">
-                  <MessageCircle size={15} strokeWidth={1.5} aria-hidden="true" /> Send my measurements
+                <a href={whatsappUrl} target="_blank" rel="noreferrer" className="text-link self-start">
+                  <MessageCircle size={14} strokeWidth={1.5} aria-hidden="true" /> Ask about fit
                 </a>
               )}
               <Link href="/faq" className="text-link self-start">Size questions, answered <ArrowRight size={14} aria-hidden="true" /></Link>
@@ -128,12 +136,49 @@ export default function SizeGuidePage() {
           </ol>
 
           <div className="mt-10 border border-ink/20 bg-chalk p-6 sm:p-8">
-            <h2 className="text-lg font-semibold uppercase tracking-[-0.03em]">How size requests work here</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold uppercase tracking-[-0.03em]">Garment measurements</h2>
+              <span className="border border-dashed border-ink/40 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-muted">
+                [YOUR SIZE CHART]
+              </span>
+            </div>
+            <div className="mt-5 overflow-x-auto">
+              <table className="w-full border-collapse text-center text-[13px]">
+                <caption className="sr-only">Garment measurements by size in centimetres</caption>
+                <thead>
+                  <tr>
+                    {["Size", "Chest", "Length", "Sleeve"].map((heading) => (
+                      <th key={heading} scope="col" className="border border-ink/20 bg-ink px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-chalk">
+                        {heading}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {sizeChart.map((row) => (
+                    <tr key={row.size}>
+                      <th scope="row" className="border border-ink/15 px-3 py-2.5 font-semibold">{row.size}</th>
+                      <td className="border border-ink/15 px-3 py-2.5 text-muted">{row.chest}</td>
+                      <td className="border border-ink/15 px-3 py-2.5 text-muted">{row.length}</td>
+                      <td className="border border-ink/15 px-3 py-2.5 text-muted">{row.sleeve}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-4 text-[12px] leading-relaxed text-muted">
+              Verified chest, length and sleeve measurements (cm, garment laid flat) go here before launch. Until the
+              studio supplies them, use the three measuring steps above against a tee you already own.
+            </p>
+          </div>
+
+          <div className="mt-8 border border-ink/20 bg-chalk p-6 sm:p-8">
+            <h2 className="text-lg font-semibold uppercase tracking-[-0.03em]">How sizing works here</h2>
             <ul className="mt-4 space-y-3 text-[13px] leading-relaxed text-muted">
-              <li>— The size buttons (S to XXL) send a <strong className="font-semibold text-ink">request</strong>, not a confirmed stock claim.</li>
-              <li>— Include your chest measurement in the order notes and the team matches it to the nearest piece.</li>
-              <li>— Between two sizes? Say which fit you prefer — relaxed or close — and ask before sending payment.</li>
+              <li>— Pick your size on the product page; sizes marked sold out cannot be added to the bag.</li>
+              <li>— Between two sizes? Size up for a relaxed fit, or note your chest measurement in the bag note at checkout.</li>
               <li>— Collared styles (polos, stand collars) also carry a shoulder-to-cuff line; quote it if you have it.</li>
+              <li>— Changed your mind? Returns and exchanges run within [YOUR RETURN WINDOW] — see Shipping &amp; Returns.</li>
             </ul>
           </div>
         </div>

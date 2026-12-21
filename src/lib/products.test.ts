@@ -10,7 +10,7 @@ import {
   getStockLabel,
   getStockScarcity,
   isProductSoldOut,
-  SAMPLE_SIZE_OPTIONS,
+  DEFAULT_SIZE_OPTIONS,
 } from "@/lib/products";
 import { lowStockProduct, multiColorProduct, picturedProduct, soldOutProduct, untrackedStockProduct } from "@/test/fixtures";
 import { PRODUCT_CATEGORIES, type Product } from "@/types";
@@ -52,17 +52,36 @@ describe("catalogue search and selection", () => {
     expect(catalogue).toEqual([unpriced, high, low]);
   });
 
-  it("sorts by label and featured status without changing inventory order", () => {
+  it("keeps the catalogue's own newest-first order by default", () => {
     const before = [...products];
-    const sorted = filterProducts(products, { sort: "name" });
-    expect(sorted.map((product) => product.name)).toEqual(products.map((product) => product.name).sort((a, b) => a.localeCompare(b)));
-    expect(filterProducts(products).slice(0, 4).every((product) => product.featured)).toBe(true);
+    expect(filterProducts(products, { sort: "newest" })).toEqual(products);
+    expect(filterProducts(products)).toEqual(products);
     expect(products).toEqual(before);
+  });
+
+  it("filters by colour, size and price band for the /tees grid", () => {
+    const black = filterProducts(products, { colors: ["Black"] });
+    expect(black.length).toBeGreaterThan(0);
+    expect(black.every((product) => product.availableColors.some((color) => color.name === "Black"))).toBe(true);
+
+    const inStockSizes = filterProducts(products, { sizes: ["XXL"] });
+    expect(inStockSizes.every((product) => getSizeOptions(product).includes("XXL"))).toBe(true);
+
+    const band = filterProducts(products, { priceBand: "500-999" });
+    expect(band.every((product) => (product.price ?? 0) >= 500 && (product.price ?? 0) <= 999)).toBe(true);
+    expect(filterProducts(products, { priceBand: "1000-plus" })).toEqual([]);
+  });
+
+  it("never offers a sold-out size for sale", () => {
+    const withSoldOutSize = products.find((product) => (product.soldOutSizes ?? []).length > 0);
+    expect(withSoldOutSize).toBeDefined();
+    const available = filterProducts(products, { sizes: ["XXL"] }).map((product) => product.id);
+    expect(available).not.toContain(withSoldOutSize!.id);
   });
 
   it("offers only marked sample request labels until actual sizes are provided", () => {
     expect(picturedProduct.availableSizes).toEqual([]);
-    expect(getSizeOptions(picturedProduct)).toEqual(SAMPLE_SIZE_OPTIONS);
+    expect(getSizeOptions(picturedProduct)).toEqual(DEFAULT_SIZE_OPTIONS);
     const verified = { ...picturedProduct, availableSizes: ["M", "L", "XL"] };
     expect(getSizeOptions(verified)).toEqual(["M", "L", "XL"]);
   });

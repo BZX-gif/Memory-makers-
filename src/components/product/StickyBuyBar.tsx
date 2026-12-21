@@ -3,11 +3,9 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
-import { ORIGINAL_UNIT_PRICE, UNIT_PRICE } from "@/lib/pricing";
 import { productDisplayTitle } from "@/lib/seo";
 import { formatINR } from "@/lib/utils";
 import type { Product } from "@/types";
-import { FRAME_PRODUCT_ID, FRAME_SIZE_PRICES } from "@/data/frame-pricing";
 
 interface StickyBuyBarProps {
   product: Product;
@@ -50,19 +48,20 @@ export function StickyBuyBar({ product, size, soldOut, onAdd, onChooseSize }: St
             <div className="min-w-0">
               <p className="truncate text-[11px] font-semibold uppercase tracking-[0.06em]">{productDisplayTitle(product)}</p>
               <p className="mt-0.5 flex items-baseline gap-2 text-[11px] tabular-nums">
-                <span className="font-bold">{product.id === FRAME_PRODUCT_ID ? `${size ? "" : "From "}${formatINR(FRAME_SIZE_PRICES[size] ?? product.price ?? 0)}` : formatINR(UNIT_PRICE)}</span>
-                {product.id !== FRAME_PRODUCT_ID && <span className="text-muted line-through">{formatINR(ORIGINAL_UNIT_PRICE)}</span>}
+                <span className="font-bold">{product.price != null ? formatINR(product.price) : "Price to confirm"}</span>
                 <span className="text-muted">· free shipping</span>
               </p>
             </div>
             {soldOut ? (
-              <span className="shrink-0 border border-ink/25 px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">Sold out</span>
+              <span className="shrink-0 border border-ink/25 px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">
+                Sold out
+              </span>
             ) : size ? (
-              <button type="button" onClick={onAdd} className="button-dark shrink-0 px-5 py-3">
+              <button type="button" onClick={onAdd} className="button-vermilion shrink-0 px-5 py-3">
                 <ShoppingBag size={14} strokeWidth={1.6} aria-hidden="true" /> Add to bag
               </button>
             ) : (
-              <button type="button" onClick={onChooseSize} className="button-dark shrink-0 px-5 py-3">
+              <button type="button" onClick={onChooseSize} className="button-vermilion shrink-0 px-5 py-3">
                 Choose size
               </button>
             )}

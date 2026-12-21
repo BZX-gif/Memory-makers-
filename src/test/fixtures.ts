@@ -11,19 +11,9 @@ export const lowStockProduct: Product = { ...products[2], stock: 5 };
 export const untrackedStockProduct: Product = { ...products[1], stock: null, stockLabel: null };
 export const soldOutProduct: Product = { ...products[1], inStock: false };
 
-/** Kept for older regression cases; pricing is now the same for every tee. */
+/** Kept for older regression cases; sizing varies per catalogue record. */
 export const pricedProduct: Product = { ...picturedProduct, availableSizes: ["M", "L", "XL"] };
 export const unavailableProduct: Product = soldOutProduct;
-
-export const testCustomer: CheckoutCustomer = {
-  fullName: "Test Customer",
-  mobile: "9876543210",
-  address: "42, Sample Street, Apartment 4",
-  city: "Jodhpur",
-  state: "Rajasthan",
-  pinCode: "342001",
-  instructions: "Call before delivery",
-};
 
 export function memoryStorage(initial: Record<string, string> = {}): Storage {
   const values = new Map(Object.entries(initial));
@@ -37,9 +27,23 @@ export function memoryStorage(initial: Record<string, string> = {}): Storage {
   };
 }
 
-export function testOrderDraft(
-  items: CartItem[] = [createCartItem(picturedProduct, "M", picturedProduct.availableColors[0])!],
-): OrderDraft {
+export function testCartItem() {
+  return createCartItem(picturedProduct, "M", picturedProduct.availableColors[0])!;
+}
+
+/* ---------------------------------- WhatsApp checkout ------------------- */
+
+export const testCustomer: CheckoutCustomer = {
+  fullName: "Test Customer",
+  mobile: "9876543210",
+  address: "42, Sample Street, Apartment 4",
+  city: "Jodhpur",
+  state: "Rajasthan",
+  pinCode: "342001",
+  instructions: "Call before delivery",
+};
+
+export function testOrderDraft(items: CartItem[] = [testCartItem()]): OrderDraft {
   const reference = "MM-ABC234";
   const totals = calculateOrderTotals(items);
   return {
@@ -49,7 +53,6 @@ export function testOrderDraft(
     customer: testCustomer,
     items,
     subtotal: totals.subtotal,
-    bundleDiscount: totals.bundleDiscount,
     shipping: totals.shipping,
     total: totals.total,
     message: buildWhatsAppMessage({ reference, customer: testCustomer, items }),
