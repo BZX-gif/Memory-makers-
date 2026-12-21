@@ -11,9 +11,9 @@ import { UNIT_PRICE } from "@/lib/pricing";
 
 /** Chapter shells keep the approved card look; content is now a real tee. */
 const chapters = [
-  { number: "CHAPTER 1", title: "First Days", description: "Tees and hoodies for beginnings.", fill: "#14110F", bg: "#D9F24A", rotate: "-1deg", category: "Graphic Tees" as const },
-  { number: "CHAPTER 2", title: "Together", description: "Matching sets for friends and families.", fill: "#F3EBDD", bg: "#FF5A36", rotate: "2deg", category: "Graphic Polos" as const },
-  { number: "CHAPTER 3", title: "Heirloom", description: "Outerwear built to be handed down.", fill: "#8A7CFF", bg: "#F3EBDD", rotate: "5deg", category: "Stand-Collar Tees" as const },
+  { number: "CHAPTER 1", title: "First Days", description: "Tees and hoodies for beginnings.", fill: "#14110F", bg: "#D9F24A", rotate: "-1deg", category: "Graphic Tees" as const, image: "/images/chapters/chapter-1.png" },
+  { number: "CHAPTER 2", title: "Together", description: "Matching sets for friends and families.", fill: "#F3EBDD", bg: "#FF5A36", rotate: "2deg", category: "Graphic Polos" as const, image: "/images/chapters/chapter-2.png" },
+  { number: "CHAPTER 3", title: "Heirloom", description: "Outerwear built to be handed down.", fill: "#8A7CFF", bg: "#F3EBDD", rotate: "5deg", category: "Stand-Collar Tees" as const, image: "/images/chapters/chapter-3.png" },
 ];
 
 const homeFaqs = [

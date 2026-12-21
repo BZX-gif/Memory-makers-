@@ -13,6 +13,7 @@ import { Footer } from "@/components/layout/Footer";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { ScrollSignal } from "@/components/layout/ScrollSignal";
 import { GrainOverlay } from "@/components/ui/GrainOverlay";
+import { SiteCursor } from "@/components/ui/SiteCursor";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Analytics } from "@/components/analytics/Analytics";
 import { CookieConsent } from "@/components/analytics/CookieConsent";
@@ -72,6 +73,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             Skip to content
           </a>
           <GrainOverlay />
+          <SiteCursor />
           <Header />
           <main id="main-content">{children}</main>
           <Footer />
