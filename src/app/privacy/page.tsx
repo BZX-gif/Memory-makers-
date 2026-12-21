@@ -7,57 +7,49 @@ export const metadata: Metadata = pageMetadata({
   path: "/privacy",
   title: "Privacy — What This Site Stores",
   description:
-    "A plain-language account of what Memory Makers stores in your browser and, when configured, in the Memory Wall, Memory Tag and double-opt-in newsletter services.",
+    "A plain-language account of what Memory Makers stores in your browser, what WhatsApp, the optional hosted checkout and analytics providers process, and how to opt out.",
 });
 
 const sections: Array<{ title: string; body: string[] }> = [
   {
     title: "The short version",
     body: [
-      "Shopping does not require an account or online payment. Your bag and checkout draft stay in your browser unless you choose to send an order request through WhatsApp. Optional server features are separate: Memory Wall submissions, email-link Memory Tag ownership/story tools, and the newsletter form store only the information needed for those features when the owner has configured them.",
-      "An order request leaves your device only when you choose to press Send inside WhatsApp. At that point your message — pieces, sizes, colours, your name, mobile number, address and PIN code — is delivered to the business WhatsApp number like any other chat you send.",
+      "Shopping needs no account and no sign-in. Your bag, any note you attach and your cookie choice stay in your browser. Your order message is prepared in your browser and only sent when you press Send in WhatsApp. Payment details are entered only on the optional hosted checkout (Shopify or Stripe) — this site never sees or stores card data.",
+      "The footer sign-up and contact form send your details only to the services the studio has configured (for example Mailchimp, Klaviyo or Resend). Nothing is stored by this website itself.",
     ],
   },
   {
     title: "What your browser stores",
     body: [
-      "The site uses local storage (not tracking cookies) for your shopping bag, a single Buy Now selection, and browser-local order handoff drafts. If you opt in, a separate preference remembers whether the homepage interface sounds are enabled.",
-      "Shopping entries and the sound preference are not readable by the store. Clearing browser storage, or using a private window, removes them; order messages leave the device only when you choose to send them in WhatsApp.",
+      "Local storage (not tracking cookies) holds your shopping bag, your bag note, and your cookie-consent choice. A session key remembers whether you have seen the film intro, and another remembers whether you turned the interface sounds on.",
+      "Clearing site data, or using a private window, removes all of it. The store cannot read your bag from its servers — it lives only on your device until you check out.",
     ],
   },
   {
-    title: "Optional Memory Tag and Wall data",
+    title: "Payment and orders",
     body: [
-      "When the owner connects Supabase, Memory Tag email-link sign-in stores your verified email and an optional profile name. Claiming/transfer records associate your owner profile with a garment tag. A tag story stores the text and optional date you submit. Timelines are private by default; if the current owner makes one public, its story text and dates can be read by visitors. One-time claim and transfer secrets are stored as hashes, not plaintext.",
-      "A Memory Wall submission stores the caption, year and uploaded photo so it can be reviewed. Submissions remain pending until an owner reviews them; approved images are served from a private storage bucket through short-lived signed links. The service-role key is used only by server routes. If Supabase is not configured, these features cannot save live data.",
+      "Checkout runs on Shopify's or Stripe's hosted page. They process your payment details under their own privacy policies and send your receipt email. Order records (what you bought, where it ships) live in the store's commerce admin, not in this website's code.",
+      "Stripe receives the items in your bag and any note you wrote so it can complete the payment and email your receipt. Shopify receives the same when Shopify checkout is configured.",
     ],
   },
   {
-    title: "Newsletter email preferences",
+    title: "Analytics and cookies (opt-in)",
     body: [
-      "If the owner configures the service and you tick the consent box, your email address and consent version are stored as pending. You are not subscribed until you use the one-time confirmation link, which expires after 48 hours. Confirmation and unsubscribe tokens are stored as hashes. The confirmation message also includes a link to cancel the pending request or unsubscribe later.",
-      "Newsletter email is sent through Resend only when its server credentials and verified sender are configured. The site does not include a campaign scheduler. Pending, confirmed and unsubscribed records remain in the database until the service owner removes them; expired pending links cannot confirm, and unsubscribed records are retained to honor your opt-out. Ask the store to remove an address completely if needed.",
+      "Google Analytics 4 and Meta Pixel are connected only through environment variables and only activate after you accept cookies in the banner. Decline, and no analytics scripts load at all.",
+      "The banner itself stores just your choice ('accepted' or 'declined') in local storage so it does not reappear on every page.",
     ],
   },
   {
-    title: "What we do not collect for shopping",
+    title: "Email signup",
     body: [
-      "No payment card details — the website takes no online payment. No analytics, pixels, heatmaps or advertising identifiers. Tag owner access uses an email sign-in link, not a password. The optional services above do store the email/story/photo data you choose to provide.",
-      "Server logs kept by the hosting provider (such as IP address, user agent and requested page) are ordinary website logs and are not used by this storefront for marketing.",
+      "The newsletter form posts directly to the studio's email provider. Signup is double opt-in where the provider supports it, every email carries an unsubscribe link, and this site keeps no mailing list of its own.",
     ],
   },
   {
-    title: "WhatsApp and third parties",
+    title: "Your rights",
     body: [
-      "Order requests use WhatsApp's official click-to-chat links (wa.me). When you open one, WhatsApp/Meta handle that conversation under their own privacy policy — the same as any chat you start yourself. The business number receives your message and uses it only to confirm or decline your order request.",
-      "Product images are served from this site. The editorial homepage requests Fraunces, Space Grotesk and Caveat from Google Fonts; the rest of the storefront fonts are bundled locally. When enabled, Supabase processes Memory Wall/tag data and Resend sends newsletter confirmation messages under their own service terms. Instagram and WhatsApp links open those services under their own privacy policies.",
-    ],
-  },
-  {
-    title: "Your choices",
-    body: [
-      "Browse and shop without a customer account. Clear your bag and drafts from the bag controls or your browser storage. Use the unsubscribe link included with the newsletter confirmation to stop future updates. Tag owners can sign out; for correction or deletion of server-side tag stories, Wall submissions or account records, contact the store team because self-serve deletion is not available yet.",
-      "Questions or privacy requests can be sent to the store contact listed on the Contact page.",
+      "To ask what the studio holds about you, request deletion, or correct anything, use the contact form or email [YOUR EMAIL]. Requests are handled by a human.",
+      "[YOUR COMPANY NAME] is the data controller for this website. This page is a template — have it reviewed before launch.",
     ],
   },
 ];
@@ -69,38 +61,50 @@ export default function PrivacyPage() {
         data={[
           breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Privacy", path: "/privacy" }]),
           {
-            "@type": "WebPage",
-            "@id": "/privacy/#page",
-            name: "Privacy — MEMORY MAKERS",
+            "@type": "PrivacyPolicy",
+            "@id": "/privacy/#privacy",
+            name: "Memory Makers Privacy Policy",
             description: metadata.description as string,
-            specialty: "https://schema.org/PrivacyPolicy",
           },
         ]}
       />
       <div className="frame grid gap-12 py-14 sm:py-20 lg:grid-cols-12">
         <header className="lg:col-span-4">
           <div className="lg:sticky lg:top-36">
-            <p className="eyebrow text-muted">Plain language / Last updated December 2026</p>
+            <p className="eyebrow text-muted">Plain language / No legalese</p>
             <h1 className="mt-6 text-[clamp(3rem,6.5vw,6.5rem)] font-black uppercase leading-[0.82] tracking-tightest">
-              Your data,<br /><span className="font-serif font-normal normal-case italic tracking-normal">plainly told.</span>
+              Privacy,
+              <br />
+              <span className="font-serif font-normal normal-case italic tracking-normal">explained.</span>
             </h1>
             <p className="mt-7 max-w-sm text-sm leading-7 text-muted">
-              A privacy page should be readable in two minutes. This one describes exactly what the code
-              does — nothing more, nothing invented.
+              What this site stores, what it never stores, and where your money and message actually go.
             </p>
-            <Link href="/contact" className="text-link mt-7 self-start">Ask a privacy question</Link>
+            <Link href="/terms/" className="text-link mt-8">Terms of service <ArrowRightGlyph /></Link>
           </div>
         </header>
 
         <div className="prose-editorial lg:col-span-7 lg:col-start-6">
-          {sections.map((section) => (
-            <section key={section.title} aria-label={section.title}>
-              <h2>{section.title}</h2>
-              {section.body.map((paragraph) => <p key={paragraph.slice(0, 32)}>{paragraph}</p>)}
+          {sections.map((section, index) => (
+            <section key={section.title}>
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink">
+                {String(index + 1).padStart(2, "0")} — {section.title}
+              </h2>
+              {section.body.map((paragraph) => (
+                <p key={paragraph.slice(0, 40)}>{paragraph}</p>
+              ))}
             </section>
           ))}
         </div>
       </div>
     </>
+  );
+}
+
+function ArrowRightGlyph() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
   );
 }

@@ -1,23 +1,24 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ShoppingBag, Trash2, Truck, X } from "lucide-react";
+import { ArrowRight, ShoppingBag, Trash2, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { BundleProgress } from "@/components/cart/BundleProgress";
 import { OrderBreakdown } from "@/components/cart/OrderBreakdown";
+import { ShippingProgress } from "@/components/cart/ShippingProgress";
 import { QuantityControl } from "@/components/ui/QuantityControl";
 import { useCart } from "@/context/CartContext";
+import { useCheckout } from "@/context/useCheckout";
 import { getDisplayTitle } from "@/lib/seo";
-import { calculateLineTotal, SHIPPING_LABEL } from "@/lib/pricing";
-import { CUSTOM_MEMORY_PRODUCT_ID } from "@/lib/cart";
+import { calculateLineTotal } from "@/lib/pricing";
 import { formatINR } from "@/lib/utils";
 
 /** The premium slide-over bag. One page-level instance, opened from anywhere. */
 export function CartDrawer() {
-  const { items, totals, hydrated, drawerOpen, closeDrawer, removeItem, updateQuantity } = useCart();
+  const { items, totals, hydrated, note, setNote, drawerOpen, closeDrawer, removeItem, updateQuantity } = useCart();
+  const { beginCheckout, checkingOut, error: checkoutError, dismissError } = useCheckout();
   const reduceMotion = useReducedMotion();
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
@@ -108,11 +109,6 @@ export function CartDrawer() {
               </button>
             </header>
 
-            <div className="flex items-center gap-2 border-b border-ink/10 bg-chalk px-5 py-2.5 text-[9px] font-semibold uppercase tracking-[0.14em] sm:px-6">
-              <Truck size={13} strokeWidth={1.5} aria-hidden="true" />
-              Free shipping · {SHIPPING_LABEL} on every order
-            </div>
-
             {!hydrated ? (
               <div className="flex-1 space-y-4 px-5 py-6 sm:px-6" role="status" aria-label="Loading your bag">
                 <div className="h-24 animate-pulse bg-stone/50" />
@@ -121,25 +117,36 @@ export function CartDrawer() {
             ) : items.length === 0 ? (
               <div className="flex flex-1 flex-col items-center justify-center px-8 py-14 text-center">
                 <ShoppingBag size={30} strokeWidth={1.2} aria-hidden="true" />
-                <p className="mt-6 font-serif text-3xl italic">Nothing here yet.</p>
-                <p className="mt-3 text-xs leading-6 text-muted">Add a piece and it will wait for you here, saved on this device.</p>
-                <Link href="/shop" onClick={closeDrawer} className="button-dark mt-7">
-                  Explore the collection <ArrowRight size={14} aria-hidden="true" />
+                <p className="mt-6 font-serif text-3xl italic">nothing here yet.</p>
+                <p className="mt-2 font-serif text-2xl italic text-muted">what will you remember?</p>
+                <Link href="/tees/" onClick={closeDrawer} className="button-vermilion mt-7">
+                  Shop the tees <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               </div>
             ) : (
               <>
+                <div className="border-b border-ink/10 bg-chalk px-5 py-3 sm:px-6">
+                  <ShippingProgress totals={totals} />
+                </div>
+
                 <div className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-6">
-                  {totals.teeCount > 0 && <BundleProgress totals={totals} />}
-                  <ul className="mt-5 divide-y divide-ink/10 border-t border-ink/10">
+                  <ul className="divide-y divide-ink/10 border-t border-ink/10">
                     {items.map((item) => (
                       <li key={item.key} className="grid grid-cols-[68px_1fr] gap-4 py-4">
-                        <Link href={item.productId === CUSTOM_MEMORY_PRODUCT_ID ? "/#make-your-memory" : `/product/${item.slug}`} onClick={closeDrawer} className="relative aspect-[3/4] self-start overflow-hidden bg-stone">
+                        <Link
+                          href={`/tees/${item.slug}/`}
+                          onClick={closeDrawer}
+                          className="relative aspect-[3/4] self-start overflow-hidden bg-stone"
+                        >
                           <Image src={item.image} alt={getDisplayTitle(item.name)} fill sizes="68px" className="object-contain" />
                         </Link>
                         <div className="min-w-0">
                           <div className="flex items-start justify-between gap-3">
-                            <Link href={item.productId === CUSTOM_MEMORY_PRODUCT_ID ? "/#make-your-memory" : `/product/${item.slug}`} onClick={closeDrawer} className="text-[11px] font-semibold uppercase leading-snug tracking-[-0.01em] hover:underline">
+                            <Link
+                              href={`/tees/${item.slug}/`}
+                              onClick={closeDrawer}
+                              className="text-[11px] font-semibold uppercase leading-snug tracking-[-0.01em] hover:underline"
+                            >
                               {getDisplayTitle(item.name)}
                             </Link>
                             <button
@@ -154,7 +161,6 @@ export function CartDrawer() {
                           <p className="mt-1.5 text-[9px] uppercase tracking-[0.08em] text-muted">
                             Size {item.size} · {item.color.name}
                           </p>
-                          {item.customization && <p className="mt-1 text-[9px] leading-relaxed text-muted">“{item.customization.text}” · {item.customization.year} · {item.customization.tagNumber}</p>}
                           <p className="mt-1 text-[9px] uppercase tracking-[0.08em] text-muted">
                             <span className="line-through">{formatINR(item.compareAtPrice)}</span>
                             <span className="ml-1.5 text-ink">{formatINR(item.price)}</span> each
@@ -177,18 +183,50 @@ export function CartDrawer() {
 
                 <footer className="border-t border-ink/15 bg-chalk px-5 pb-5 pt-5 sm:px-6">
                   <OrderBreakdown totals={totals} size="compact" />
-                  <Link href="/checkout" onClick={closeDrawer} className="button-dark mt-5 w-full">
+
+                  <label className="mt-4 block" htmlFor="cart-drawer-note">
+                    <span className="field-label">Note for the store</span>
+                    <textarea
+                      id="cart-drawer-note"
+                      value={note}
+                      onChange={(event) => setNote(event.currentTarget.value)}
+                      rows={2}
+                      maxLength={500}
+                      placeholder="Gift wrap, delivery notes, a memory to include…"
+                      className="text-field resize-none py-2 text-xs"
+                    />
+                  </label>
+
+                  {checkoutError && (
+                    <p className="mt-3 border border-ink/20 bg-paper px-3 py-2 text-[10px] leading-relaxed text-ink" role="alert">
+                      {checkoutError}
+                    </p>
+                  )}
+
+                  <Link
+                    href="/checkout/"
+                    onClick={closeDrawer}
+                    className="button-vermilion mt-4 flex w-full items-center justify-center gap-2"
+                  >
                     Checkout on WhatsApp <ArrowRight size={14} aria-hidden="true" />
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => void beginCheckout()}
+                    disabled={checkingOut}
+                    className="mt-3 w-full text-center text-[9px] uppercase tracking-[0.14em] text-muted underline underline-offset-4 transition-colors hover:text-ink disabled:cursor-wait disabled:opacity-60"
+                  >
+                    {checkingOut ? "Opening secure checkout…" : "Pay online instead"}
+                  </button>
                   <Link
-                    href="/cart"
+                    href="/cart/"
                     onClick={closeDrawer}
                     className="mt-3 block text-center text-[9px] uppercase tracking-[0.14em] text-muted underline underline-offset-4 transition-colors hover:text-ink"
                   >
                     View full bag
                   </Link>
                   <p className="mt-3 text-center text-[9px] leading-relaxed tracking-[0.08em] text-muted">
-                    No payment on this site — your request is confirmed personally on WhatsApp.
+                    Order on WhatsApp — you review and press Send. No payment on this site.
                   </p>
                 </footer>
               </>

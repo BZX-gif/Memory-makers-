@@ -5,10 +5,16 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ProductCard } from "@/components/product/ProductCard";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { getCollectionBySlug } from "@/data/collections";
 import { getJournalPost, journalPosts, postWordCount } from "@/data/journal";
 import { products } from "@/data/products";
 import { articleSchema, breadcrumbSchema, pageMetadata, priceLine } from "@/lib/seo";
+
+
+const RELATED_CATEGORY: Record<string, string> = {
+  "graphic-tees": "Graphic Tees",
+  "graphic-polos": "Graphic Polos",
+  "stand-collar-tees": "Stand-Collar Tees",
+};
 
 interface JournalPostPageProps {
   params: Promise<{ slug: string }>;
@@ -36,9 +42,9 @@ export default async function JournalPostPage({ params }: JournalPostPageProps) 
   const post = getJournalPost(slug);
   if (!post) notFound();
 
-  const collection = getCollectionBySlug(post.relatedSlug);
-  const related = collection
-    ? products.filter((product) => product.category === collection.category).slice(0, 4)
+  const relatedCategory = RELATED_CATEGORY[post.relatedSlug];
+  const related = relatedCategory
+    ? products.filter((product) => product.category === relatedCategory).slice(0, 4)
     : products.slice(0, 4);
   const index = journalPosts.findIndex((item) => item.slug === post.slug);
   const next = journalPosts[(index + 1) % journalPosts.length];
@@ -97,7 +103,7 @@ export default async function JournalPostPage({ params }: JournalPostPageProps) 
             })}
             <p className="border-t border-ink/15 pt-6 text-[13px]">
               Ready to look? {priceLine()}{" "}
-              <Link href="/shop">Browse the photographed collection</Link>.
+              <Link href="/tees/">Browse the photographed collection</Link>.
             </p>
           </div>
 
@@ -112,20 +118,20 @@ export default async function JournalPostPage({ params }: JournalPostPageProps) 
                   </span>
                 </Link>
               </div>
-              {collection && related[0] && (
+              {relatedCategory && related[0] && (
                 <div>
                   <p className="eyebrow mb-4 text-muted">From the collection</p>
-                  <Link href={`/collections/${collection.slug}`} className="group relative block aspect-[3/4] overflow-hidden bg-stone">
+                  <Link href={`/tees/?category=${encodeURIComponent(relatedCategory)}`} className="group relative block aspect-[3/4] overflow-hidden bg-stone">
                     <Image
                       src={related[0].images[0]}
-                      alt={`${collection.category} from the photographed collection`}
+                      alt={`${relatedCategory} from the photographed collection`}
                       fill
                       sizes="(max-width: 1024px) 100vw, 24vw"
                       className="object-contain transition-transform duration-700 ease-editorial group-hover:scale-[1.03]"
                     />
                   </Link>
-                  <Link href={`/collections/${collection.slug}`} className="text-link mt-4">
-                    {collection.category} <ArrowRight size={13} aria-hidden="true" />
+                  <Link href={`/tees/?category=${encodeURIComponent(relatedCategory)}`} className="text-link mt-4">
+                    {relatedCategory} <ArrowRight size={13} aria-hidden="true" />
                   </Link>
                 </div>
               )}
@@ -139,7 +145,7 @@ export default async function JournalPostPage({ params }: JournalPostPageProps) 
               <h2 id="journal-related-heading" className="text-2xl font-semibold uppercase tracking-[-0.045em] sm:text-4xl">
                 Pieces this guide mentions
               </h2>
-              <Link href="/shop" className="text-link hidden sm:inline-flex">View all</Link>
+              <Link href="/tees/" className="text-link hidden sm:inline-flex">View all</Link>
             </div>
             <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-4">
               {related.map((product) => <ProductCard key={product.id} product={product} />)}

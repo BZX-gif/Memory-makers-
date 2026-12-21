@@ -7,9 +7,9 @@ import { breadcrumbSchema, faqPageSchema, pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
   path: "/faq",
-  title: "FAQ — Ordering, Pricing, Sizes & Delivery Questions",
+  title: "FAQ — Sizing, Shipping, Returns & Payment",
   description:
-    "Straight answers: what a tee costs, how WhatsApp ordering works, whether photos are real, how sizes and stock counts behave, and what this site never promises.",
+    "Straight answers: how checkout works, what a tee costs, how sizes and the Memory Tag work, when orders ship, and how returns run.",
 });
 
 export default function FaqPage() {
@@ -28,8 +28,8 @@ export default function FaqPage() {
               yet, the answer says so instead of guessing.
             </p>
             <div className="mt-8 flex flex-col gap-3">
-              <Link href="/shipping" className="text-link self-start">Order & shipping guide <ArrowRight size={14} aria-hidden="true" /></Link>
-              <Link href="/contact" className="text-link self-start">Ask us on WhatsApp <ArrowRight size={14} aria-hidden="true" /></Link>
+              <Link href="/shipping/" className="text-link self-start">Shipping &amp; returns guide <ArrowRight size={14} aria-hidden="true" /></Link>
+              <Link href="/contact/" className="text-link self-start">Ask the studio <ArrowRight size={14} aria-hidden="true" /></Link>
             </div>
           </div>
         </header>

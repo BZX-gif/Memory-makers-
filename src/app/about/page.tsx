@@ -3,35 +3,33 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check, X } from "lucide-react";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { OrderSteps } from "@/components/ui/OrderSteps";
-import { collections } from "@/data/collections";
 import { products } from "@/data/products";
 import { siteUrl, storeConfig } from "@/config/store";
 import { breadcrumbSchema, organizationSchema, pageMetadata, priceLine } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
   path: "/about",
-  title: "About MEMORY MAKERS — The Studio Behind MM Wearable",
+  title: "About — The Story Behind Memory Makers",
   description:
-    "Discover personalised memory frames and graphic tees from MEMORY MAKERS, and learn how ordering works.",
+    "Memory Makers makes tees meant to be kept, worn and passed on. Read the studio story, what we stand behind, and how the Memory Tag became our signature.",
 });
 
 const photographCount = products.reduce((count, product) => count + product.images.length, 0);
 
 const promises = [
   "Real photographs of the actual garments, shown unchanged.",
-  "Clear prices: ₹600 per tee and frame prices by size.",
-  "Free shipping on every order, with no minimum spend.",
-  "A human confirming availability and delivery on WhatsApp before any order is accepted.",
+  `Clear prices: ${priceLine()}`,
+  "Order on WhatsApp — you review the message and press Send; no payment details on this site.",
   "Manual stock counts we cap your order to — never an invented warehouse feed.",
+  "A Memory Tag label stitched into every tee.",
 ];
 
 const refusals = [
-  "No online payment, so no card details ever pass through this site.",
+  "No accounts, no sign-in — your bag lives in your browser.",
   "No fake reviews, ratings or 'verified buyer' badges.",
   "No countdown timers or invented deadlines.",
-  "No delivery windows we cannot guarantee.",
   "No material, fit or measurement claims until the owner verifies them.",
+  "No heavy 3D gimmicks — the tee is the star.",
 ];
 
 export default function AboutPage() {
@@ -52,25 +50,27 @@ export default function AboutPage() {
       />
 
       <header className="frame pb-12 pt-12 sm:pb-16 sm:pt-20">
-        <p className="eyebrow text-muted">The studio / MM Wearable</p>
+        <p className="eyebrow text-muted">The studio / Jaipur · India</p>
         <h1 className="mt-6 max-w-[14ch] text-[clamp(3.2rem,8.5vw,9rem)] font-black uppercase leading-[0.82] tracking-tightest">
-          The stories<br />
+          The stories
+          <br />
           <span className="font-serif font-normal normal-case italic tracking-normal">we keep.</span>
         </h1>
         <div className="mt-10 grid gap-8 border-t border-ink/20 pt-9 lg:grid-cols-12">
           <p className="text-lg leading-relaxed text-ink sm:text-xl lg:col-span-5">
-            MEMORY MAKERS brings together the stories you love to wear and the moments you want to keep close, from character graphics to personalised photo frames.
+            Memory Makers makes clothing for the moments you refuse to forget — character graphics, quiet colours and a
+            stitched Memory Tag that marks every piece as yours.
           </p>
           <div className="space-y-5 text-sm leading-7 text-muted lg:col-span-5 lg:col-start-8">
             <p>
-              The collection began with photographs, not mockups: every design on this site is a studio
-              photograph of a product or example frame. {products.length} designs, {photographCount} photographs, and three
-              garment silhouettes — crew necks, fold-down polos and upright stand collars.
+              The collection began with photographs, not mockups: every design on this site is a studio photograph of the
+              actual garment. {products.length} designs, {photographCount} photographs, and three silhouettes — crew
+              necks, fold-down polos and upright stand collars.
             </p>
             <p>
-              We sell the way we would want to be sold to: clear prices. {priceLine()} Frame prices vary by size. Ordering happens in
-              a WhatsApp conversation with a person, not a checkout funnel — because a small label should be
-              able to say &ldquo;yes, that piece is available&rdquo; before anyone pays for it.
+              We sell the way we would want to be sold to: clear prices and a checkout that takes seconds. {priceLine()}{" "}
+              Your order goes out through WhatsApp — you read it and press Send — your bag stays in your browser,
+              and every tee ships with the Memory Tag that gives the brand its name.
             </p>
           </div>
         </div>
@@ -81,8 +81,8 @@ export default function AboutPage() {
           {[
             [String(products.length), "designs in the catalogue"],
             [String(photographCount), "supplied photographs, unchanged"],
-            [String(collections.length), "collar silhouettes"],
-            ["₹600", "per tee · frame prices vary"],
+            ["3", "collar silhouettes"],
+            ["₹600", "per tee · free shipping"],
           ].map(([value, label]) => (
             <div key={label} className="border-l border-ink/20 pl-5">
               <dt className="sr-only">{label}</dt>
@@ -108,7 +108,9 @@ export default function AboutPage() {
         <div className="lg:col-span-6 lg:col-start-7">
           <p className="eyebrow text-muted">What we stand behind</p>
           <h2 id="about-story-heading" className="mt-6 text-[clamp(2.2rem,4.4vw,4.4rem)] font-semibold uppercase leading-[0.9] tracking-[-0.05em]">
-            Small label.<br /><span className="font-serif font-normal normal-case italic tracking-normal">Serious rules.</span>
+            Small label.
+            <br />
+            <span className="font-serif font-normal normal-case italic tracking-normal">Serious rules.</span>
           </h2>
           <div className="mt-9 grid gap-10 sm:grid-cols-2">
             <div>
@@ -133,13 +135,34 @@ export default function AboutPage() {
             </div>
           </div>
           <div className="mt-10 flex flex-wrap gap-4">
-            <Link href="/shop" className="button-dark">See the collection <ArrowRight size={15} aria-hidden="true" /></Link>
-            <Link href="/contact" className="button-light">Talk to us</Link>
+            <Link href="/tees/" className="button-vermilion">See the tees <ArrowRight size={15} aria-hidden="true" /></Link>
+            <Link href="/contact/" className="button-light">Talk to us</Link>
           </div>
         </div>
       </section>
 
-      <OrderSteps tone="dark" />
+      <section className="border-t border-ink/15 bg-chalk py-16 sm:py-24" aria-labelledby="about-tag-heading">
+        <div className="frame grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-5">
+            <p className="eyebrow text-muted">The signature</p>
+            <h2 id="about-tag-heading" className="mt-5 text-[clamp(2.2rem,4.4vw,4rem)] font-semibold uppercase leading-[0.92] tracking-[-0.05em]">
+              Every tee ships with a Memory Tag.
+            </h2>
+            <p className="mt-6 max-w-md text-sm leading-7 text-muted">
+              A small stitched label — the brand's promise that the piece is made to be kept, worn hard and, one day,
+              passed on. <span className="font-semibold text-[#7D2918]">[YOUR TAG DETAILS]</span>
+            </p>
+          </div>
+          <div className="lg:col-span-6 lg:col-start-7">
+            <div className="border border-ink/15 bg-paper p-8">
+              <p className="font-serif text-2xl italic leading-snug">
+                &ldquo;Wear your memories. Everything else is just laundry.&rdquo;
+              </p>
+              <p className="mt-6 text-[10px] uppercase tracking-[0.14em] text-muted">The Memory Makers rule</p>
+            </div>
+          </div>
+        </div>
+      </section>
     </>
   );
 }

@@ -1,76 +1,63 @@
 import { describe, expect, it } from "vitest";
 import {
-  BUNDLE_DISCOUNT,
-  BUNDLE_QUANTITY,
+  FREE_SHIPPING_THRESHOLD,
   ORIGINAL_UNIT_PRICE,
   SHIPPING_FEE,
   UNIT_PRICE,
-  bundleMessage,
   calculateLineTotal,
   calculateOrderTotals,
+  shippingForSubtotal,
 } from "@/lib/pricing";
+import { freeShippingMessage } from "@/lib/utils";
 
 const items = (quantity: number) => [{ quantity }];
-const spread = (a: number, b: number) => [{ quantity: a }, { quantity: b }];
 
 describe("single-source pricing", () => {
   it("keeps the store rule: ₹600 per tee, ₹1,200 MRP, free shipping", () => {
     expect(UNIT_PRICE).toBe(600);
     expect(ORIGINAL_UNIT_PRICE).toBe(1200);
     expect(SHIPPING_FEE).toBe(0);
-    expect(BUNDLE_QUANTITY).toBe(4);
-    expect(BUNDLE_DISCOUNT).toBe(600);
+    // [YOUR THRESHOLD] ships unset: free on every order.
+    expect(FREE_SHIPPING_THRESHOLD).toBeNull();
   });
 
   it.each([
-    [1, 600, 0, 600],
-    [2, 1200, 0, 1200],
-    [3, 1800, 0, 1800],
-    [4, 2400, 600, 1800],
-    [5, 3000, 600, 2400],
-    [8, 4800, 600, 4200],
-    [10, 6000, 600, 5400],
-  ])("prices %i tee(s) as subtotal ₹%i, discount ₹%i, final ₹%i", (quantity, subtotal, discount, total) => {
+    [1, 600],
+    [2, 1200],
+    [3, 1800],
+    [4, 2400],
+    [8, 4800],
+    [10, 6000],
+  ])("prices %i tee(s) as subtotal ₹%i with free shipping", (quantity, subtotal) => {
     const totals = calculateOrderTotals(items(quantity));
     expect(totals.subtotal).toBe(subtotal);
-    expect(totals.bundleDiscount).toBe(discount);
     expect(totals.shipping).toBe(0);
-    expect(totals.total).toBe(total);
+    expect(totals.total).toBe(subtotal);
   });
 
-  it("applies the ₹600 reward exactly once no matter how many tees are added", () => {
-    for (const quantity of [4, 5, 8, 12, 20]) {
-      expect(calculateOrderTotals(items(quantity)).bundleDiscount).toBe(600);
-    }
-    expect(calculateOrderTotals(spread(2, 2)).bundleDiscount).toBe(600);
-    expect(calculateOrderTotals(spread(4, 4)).bundleDiscount).toBe(600);
+  it("starts from zero for an empty bag", () => {
+    expect(calculateOrderTotals([])).toMatchObject({
+      itemCount: 0,
+      subtotal: 0,
+      shipping: 0,
+      total: 0,
+      freeShippingUnlocked: true,
+      freeShippingProgress: 1,
+    });
   });
 
-  it("counts every variant across separate lines toward the bundle", () => {
-    const totals = calculateOrderTotals([{ quantity: 1 }, { quantity: 2 }]);
-    expect(totals.itemCount).toBe(3);
-    expect(totals.subtotal).toBe(1800);
-    expect(totals.bundleDiscount).toBe(0);
-    expect(totals.bundleRemaining).toBe(1);
-    expect(totals.bundleProgress).toBe(0.75);
+  it("charges the catalogue price of each line, not a global constant", () => {
+    const totals = calculateOrderTotals([
+      { quantity: 2, price: 600 },
+      { quantity: 1, price: 899 },
+    ]);
+    expect(totals.subtotal).toBe(600 * 2 + 899);
+    expect(totals.total).toBe(totals.subtotal + totals.shipping);
   });
 
-  it("starts from zero for an empty bag and never charges shipping", () => {
-    const totals = calculateOrderTotals([]);
-    expect(totals).toMatchObject({ itemCount: 0, subtotal: 0, bundleDiscount: 0, shipping: 0, total: 0, bundleRemaining: 4, bundleUnlocked: false });
-    expect(calculateOrderTotals(items(6)).shipping).toBe(0);
-  });
-
-  it("recalculates automatically when quantities shrink back below four", () => {
-    expect(calculateOrderTotals(items(4)).total).toBe(1800);
-    expect(calculateOrderTotals(items(3)).total).toBe(1800);
-    expect(calculateOrderTotals(items(3)).bundleDiscount).toBe(0);
-    expect(calculateOrderTotals(items(1)).total).toBe(600);
-  });
-
-  it("calculates a line total for every variant without reading stored prices", () => {
+  it("calculates a line total and falls back to UNIT_PRICE without one", () => {
     expect(calculateLineTotal({ quantity: 1 })).toBe(600);
-    expect(calculateLineTotal({ quantity: 3 })).toBe(1800);
+    expect(calculateLineTotal({ quantity: 3, price: 750 })).toBe(2250);
     expect(calculateLineTotal({ quantity: 0 })).toBe(0);
   });
 
@@ -83,16 +70,15 @@ describe("single-source pricing", () => {
     expect(calculateOrderTotals(null as never).total).toBe(0);
   });
 
-  it("reports savings against the ₹1,200 original price", () => {
-    expect(calculateOrderTotals(items(1)).savings).toBe(600);
-    expect(calculateOrderTotals(items(4)).savings).toBe(3000);
+  it("reports savings against the compare-at price", () => {
+    expect(calculateOrderTotals([{ quantity: 1, price: 600, compareAtPrice: 1200 }]).savings).toBe(600);
+    expect(calculateOrderTotals([{ quantity: 4, price: 600, compareAtPrice: 1200 }]).savings).toBe(2400);
   });
 
-  it("shares one bundle message between every surface", () => {
-    expect(bundleMessage(calculateOrderTotals(items(1)))).toBe("Add 3 more tees and unlock ₹600 off.");
-    expect(bundleMessage(calculateOrderTotals(items(3)))).toBe("Add 1 more tee and unlock ₹600 off.");
-    expect(bundleMessage(calculateOrderTotals(items(4)))).toBe("Your ₹600 discount has been applied.");
-    expect(bundleMessage(calculateOrderTotals(items(8)))).toBe("Your ₹600 discount has been applied.");
-    expect(bundleMessage(calculateOrderTotals([]))).toBe("Add 4 tees and unlock ₹600 off.");
+  it("keeps free shipping unlocked with no threshold configured", () => {
+    const totals = calculateOrderTotals(items(1));
+    expect(totals.freeShippingUnlocked).toBe(true);
+    expect(freeShippingMessage(totals)).toBe("Free shipping unlocked.");
+    expect(shippingForSubtotal(600)).toBe(0);
   });
 });

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { siteUrl, storeConfig } from "@/config/store";
-import { FRAME_PRODUCT_ID, FRAME_SIZE_PRICES } from "@/data/frame-pricing";
-import { BUNDLE_DISCOUNT, BUNDLE_QUANTITY, ORIGINAL_UNIT_PRICE, SHIPPING_FEE, SHIPPING_LABEL, UNIT_PRICE } from "@/lib/pricing";
-import { getStockScarcity, isProductSoldOut } from "@/lib/products";
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE, SHIPPING_LABEL, ORIGINAL_UNIT_PRICE, UNIT_PRICE } from "@/lib/pricing";
+import { getStockScarcity, isFullySoldOut } from "@/lib/products";
 import { formatINR, getDisplayTitle } from "@/lib/utils";
 
 export { getDisplayTitle };
@@ -45,7 +44,7 @@ export function absoluteUrl(path = "/"): string {
 }
 
 interface PageMetaOptions {
-  /** Site-relative path, e.g. "/faq" or `/product/${slug}`. */
+  /** Site-relative path, e.g. "/faq" or `/tees/${slug}`. */
   path: string;
   /** Omit for the homepage default title; pass null for the same. */
   title?: string | null;
@@ -158,7 +157,7 @@ export function webSiteSchema() {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${siteUrl}/shop/?q={search_term_string}`,
+        urlTemplate: `${siteUrl}/tees/?q={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },
@@ -180,7 +179,7 @@ export function breadcrumbSchema(items: Array<{ name: string; path: string }>) {
 
 /** schema.org availability that matches the honest catalogue state. */
 function offerAvailability(product: Product): string {
-  if (isProductSoldOut(product)) return "https://schema.org/OutOfStock";
+  if (isFullySoldOut(product)) return "https://schema.org/OutOfStock";
   if (product.inStock === true) return "https://schema.org/InStock";
   // "Availability to confirm": never claim InStock for unverified stock.
   return "https://schema.org/LimitedAvailability";
@@ -189,66 +188,62 @@ function offerAvailability(product: Product): string {
 export function productSchema(product: Product) {
   const scarcity = getStockScarcity(product);
   const title = productDisplayTitle(product);
+  const price = typeof product.price === "number" && Number.isFinite(product.price) ? product.price : UNIT_PRICE;
+  const compareAt =
+    typeof product.compareAtPrice === "number" && Number.isFinite(product.compareAtPrice) && product.compareAtPrice > price
+      ? product.compareAtPrice
+      : null;
+  const url = absoluteUrl(`/tees/${product.slug}`);
+  const shippingValue = FREE_SHIPPING_THRESHOLD === null ? 0 : SHIPPING_FEE;
 
   return {
     "@type": "Product",
-    "@id": `${absoluteUrl(`/product/${product.slug}`)}#product`,
+    "@id": `${url}#product`,
     name: title,
     description: product.description,
     sku: product.id,
     category: product.category,
-    url: absoluteUrl(`/product/${product.slug}`),
-    image: product.images.map((image) => `${siteUrl}${image}`),
+    url,
+    image: product.images.map((image) => (image.startsWith("http") ? image : `${siteUrl}${image}`)),
     brand: { "@id": `${siteUrl}/#organization` },
     color: product.availableColors.map((color) => color.name).join(", "),
-    offers: product.id === FRAME_PRODUCT_ID ? {
-      "@type": "AggregateOffer",
-      url: absoluteUrl(`/product/${product.slug}`),
-      priceCurrency: storeConfig.currency,
-      lowPrice: Math.min(...Object.values(FRAME_SIZE_PRICES)),
-      highPrice: Math.max(...Object.values(FRAME_SIZE_PRICES)),
-      offerCount: Object.keys(FRAME_SIZE_PRICES).length,
-      availability: offerAvailability(product),
-    } : {
+    offers: {
       "@type": "Offer",
-      url: absoluteUrl(`/product/${product.slug}`),
+      url,
       priceCurrency: storeConfig.currency,
-      price: UNIT_PRICE,
+      price,
       ...(scarcity ? { name: scarcity.label } : {}),
       availability: offerAvailability(product),
-      priceSpecification: {
-        "@type": "UnitPriceSpecification",
-        price: UNIT_PRICE,
-        priceCurrency: storeConfig.currency,
-        // The struck-through MRP the storefront shows next to the selling price.
-        ...(ORIGINAL_UNIT_PRICE > UNIT_PRICE ? { maxPrice: ORIGINAL_UNIT_PRICE } : {}),
-      },
+      ...(compareAt
+        ? {
+            priceSpecification: {
+              "@type": "UnitPriceSpecification",
+              price,
+              priceCurrency: storeConfig.currency,
+              // The struck-through MRP the storefront shows next to the selling price.
+              maxPrice: compareAt,
+            },
+          }
+        : {}),
       shippingDetails: {
         "@type": "OfferShippingDetails",
         shippingRate: {
           "@type": "MonetaryAmount",
-          value: SHIPPING_FEE,
+          value: shippingValue,
           currency: storeConfig.currency,
         },
         shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
-        deliveryTime: {
-          "@type": "ShippingDeliveryTime",
-          // No delivery window is promised by the site: timing is confirmed
-          // personally on WhatsApp before an order is accepted.
-          handlingTime: {
-            "@type": "QuantitativeValue",
-            minValue: 0,
-            maxValue: 0,
-            unitCode: "d",
-          },
-        },
       },
       ...(storeConfig.contact.email ? { seller: { "@id": `${siteUrl}/#organization` } } : {}),
     },
     additionalProperty: [
       { "@type": "PropertyValue", name: "Collection", value: product.category },
-      { "@type": "PropertyValue", name: "Ordering", value: "Order request sent on WhatsApp, confirmed personally by the store team" },
-      { "@type": "PropertyValue", name: "Shipping", value: `Free on every order (${SHIPPING_LABEL})` },
+      { "@type": "PropertyValue", name: "Checkout", value: "Secure hosted checkout (Shopify or Stripe)" },
+      {
+        "@type": "PropertyValue",
+        name: "Shipping",
+        value: FREE_SHIPPING_THRESHOLD === null ? `Free on every order (${SHIPPING_LABEL})` : `Free over ${formatINR(FREE_SHIPPING_THRESHOLD)}`,
+      },
     ],
     isRelatedTo: product.availableColors.map((color) => ({
       "@type": "Product",
@@ -267,7 +262,7 @@ export function itemListSchema(products: Product[], name: string, path: string) 
       "@type": "ListItem",
       position: index + 1,
       name: productDisplayTitle(product),
-      url: absoluteUrl(`/product/${product.slug}`),
+      url: absoluteUrl(`/tees/${product.slug}`),
     })),
   };
 }
@@ -313,5 +308,5 @@ export function articleSchema(options: {
 
 /** The single price sentence reused across titles, descriptions and snippets. */
 export function priceLine(): string {
-  return `${formatINR(UNIT_PRICE)} per tee (MRP ${formatINR(ORIGINAL_UNIT_PRICE)}), free shipping on every order, and ${formatINR(BUNDLE_DISCOUNT)} off once at ${BUNDLE_QUANTITY}+ tees.`;
+  return `${formatINR(UNIT_PRICE)} per tee (MRP ${formatINR(ORIGINAL_UNIT_PRICE)}) with free shipping on every order.`;
 }

@@ -18,7 +18,8 @@ describe("money formatting", () => {
   it("exposes the shared calculation rather than a second price table", () => {
     expect(UNIT_PRICE).toBe(600);
     expect(calculateLineTotal({ quantity: 2 })).toBe(1200);
-    expect(calculateOrderTotals([{ quantity: 4 }]).total).toBe(1800);
+    expect(calculateOrderTotals([{ quantity: 4 }]).total).toBe(2400);
+    expect(calculateOrderTotals([{ quantity: 4, price: 899 }]).total).toBe(3596);
   });
 });
 

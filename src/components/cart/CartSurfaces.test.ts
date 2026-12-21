@@ -28,19 +28,22 @@ vi.mock("@/context/CartContext", () => ({
     items: cartState.items,
     totals: cartState.totals,
     itemCount: cartState.totals?.itemCount ?? 0,
+    note: "",
+    setNote: vi.fn(),
     hydrated: true,
-    buyNowItem: null,
     addItem: vi.fn(),
     removeItem: vi.fn(),
     updateQuantity: vi.fn(),
     clearCart: vi.fn(),
-    startBuyNow: vi.fn(),
-    clearBuyNow: vi.fn(),
     drawerOpen: cartState.drawerOpen,
     openDrawer: vi.fn(),
     closeDrawer: vi.fn(),
     addNotice: cartState.addNotice,
     dismissAddNotice: vi.fn(),
+    beginCheckout: vi.fn(),
+    checkingOut: false,
+    checkoutError: null,
+    dismissCheckoutError: vi.fn(),
   }),
 }));
 
@@ -61,74 +64,55 @@ beforeEach(() => {
 });
 
 describe("cart drawer", () => {
-  it("shows the four-part breakdown with FREE shipping and a single discount", () => {
+  it("shows the order breakdown with FREE shipping and the final total", () => {
     seed([item(teeA, "M", 2), item(teeB, "L", 2)]);
     const html = renderToStaticMarkup(createElement(CartDrawer));
 
     expect(html).toContain("Subtotal");
     expect(html).toContain("₹2,400");
-    expect(html).toContain("Bundle discount");
-    expect(html).toContain("−₹600");
     expect(html).toContain("Shipping");
     expect(html).toContain("FREE");
-    expect(html).toContain("Final amount payable");
-    expect(html).toContain("₹1,800");
-    expect(html).toContain("₹1,200");
-    expect(html).toContain("Free shipping · FREE on every order");
+    expect(html).toContain("Free shipping unlocked.");
     expect(html).toContain("Checkout on WhatsApp");
     expect(html).toContain("View full bag");
-    expect(html).toContain("Your ₹600 discount has been applied.");
   });
 
   it("renders a mobile-first full-width panel with a single column of controls", () => {
     seed([item(teeA, "M")]);
     const html = renderToStaticMarkup(createElement(CartDrawer));
-    expect(html).toContain("w-full max-w-[26rem]");
+    expect(html).toContain("max-w-[26rem]");
     expect(html).toContain('role="dialog"');
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain("Subtotal");
     expect(html).toContain("₹600");
-    expect(html).toContain("3 more for −₹600");
-    expect(html).toContain("−₹0");
+    expect(html).toContain("Free shipping unlocked.");
+    expect(html).toContain('aria-label="quantity for');
+    expect(html).toContain("Note for the store");
   });
 
   it("shows an empty state instead of invented items", () => {
     const html = renderToStaticMarkup(createElement(CartDrawer));
-    expect(html).toContain("Nothing here yet.");
-    expect(html).toContain("Explore the collection");
-    expect(html).not.toContain("Final amount payable");
+    expect(html).toContain("nothing here yet.");
+    expect(html).toContain("what will you remember?");
+    expect(html).toContain("Shop the tees");
+    expect(html).not.toContain("Subtotal");
   });
 });
 
 describe("add-to-cart notice", () => {
-  it("invites the customer to add three more tees after one add", () => {
+  it("confirms the add with the live subtotal and a way onward", () => {
     seed([item(teeA, "M")]);
     cartState.addNotice = { id: 1, productName: teeA.name, quantity: 1 };
     const html = renderToStaticMarkup(createElement(AddToCartNotice));
 
     expect(html).toContain("Good choice.");
-    expect(html).toContain("Add 3 more tees and unlock ₹600 off.");
-    expect(html).toContain("1 tee · 01/04");
+    expect(html).toContain(teeA.name);
     expect(html).toContain("Subtotal");
     expect(html).toContain("₹600");
-    expect(html).toContain("Continue shopping");
+    expect(html).toContain("Free shipping 100%");
     expect(html).toContain("View bag");
-    expect(html).toContain('role="progressbar"');
-    expect(html).toContain('aria-valuenow="1"');
+    expect(html).toContain("Continue shopping");
     expect(html).not.toContain('aria-modal="true"');
-  });
-
-  it("switches to the reward message and shows the payable amount at four tees", () => {
-    seed([item(teeA, "M", 2), item(teeB, "L", 2)]);
-    cartState.addNotice = { id: 2, productName: teeB.name, quantity: 1 };
-    const html = renderToStaticMarkup(createElement(AddToCartNotice));
-
-    expect(html).toContain("Reward unlocked.");
-    expect(html).toContain("Your ₹600 discount has been applied.");
-    expect(html).toContain("−₹600");
-    expect(html).toContain("₹1,800");
-    expect(html).toContain('aria-valuenow="4"');
-    expect(html).not.toContain("Add 3 more tees");
   });
 
   it("stays silent when nothing has been added", () => {
@@ -143,12 +127,10 @@ describe("cart page and shared breakdown", () => {
     seed([item(teeA, "M", 3), item(teeB, "XL", 1)]);
     const html = renderToStaticMarkup(createElement(CartView));
     expect(html).toContain("₹2,400");
-    expect(html).toContain("−₹600");
     expect(html).toContain("FREE");
-    expect(html).toContain("₹1,800");
-    expect(html).toContain("Shipping FREE on every order");
-    expect(html).toContain("Proceed to checkout");
-    expect(html).toContain("4 tees");
+    expect(html).toContain("Free shipping unlocked.");
+    expect(html).toContain("Checkout on WhatsApp");
+    expect(html).toContain("(4 items)");
   });
 
   it("uses the same numbers for the compact drawer breakdown and the large checkout one", () => {
@@ -157,10 +139,10 @@ describe("cart page and shared breakdown", () => {
     const large = renderToStaticMarkup(createElement(OrderBreakdown, { totals, size: "large" }));
     for (const html of [compact, large]) {
       expect(html).toContain("₹4,800");
-      expect(html).toContain("−₹600");
-      expect(html).toContain("₹4,200");
       expect(html).toContain("FREE");
+      expect(html).toContain("Total");
     }
     expect(large).toContain("text-4xl");
+    expect(compact).toContain("text-xl");
   });
 });

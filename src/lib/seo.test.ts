@@ -35,7 +35,7 @@ describe("canonical URLs", () => {
     expect(canonicalPath("/")).toBe("/");
     expect(canonicalPath("/faq")).toBe("/faq/");
     expect(canonicalPath("shop/")).toBe("/shop/");
-    expect(absoluteUrl("/product/sukuna-black-tee")).toMatch(/\/product\/sukuna-black-tee\/$/);
+    expect(absoluteUrl("/tees/sukuna-black-tee")).toMatch(/\/tees\/sukuna-black-tee\/$/);
   });
 });
 
@@ -49,7 +49,7 @@ describe("page metadata", () => {
   });
 
   it("can mark personal surfaces noindex", () => {
-    const meta = pageMetadata({ path: "/shop", title: "Shop", noindex: true });
+    const meta = pageMetadata({ path: "/cart", title: "Bag", noindex: true });
     expect(meta.robots).toMatchObject({ index: false, follow: true });
   });
 });
@@ -59,7 +59,7 @@ describe("structured data", () => {
     const org = organizationSchema();
     const site = webSiteSchema();
     expect(org["@type"]).toBe("Organization");
-    expect(site.potentialAction.target.urlTemplate).toContain("/shop/?q={search_term_string}");
+    expect(site.potentialAction.target.urlTemplate).toContain("/tees/?q={search_term_string}");
   });
 
   it("describes products with the shared pricing module, never invented numbers", () => {
@@ -85,10 +85,10 @@ describe("structured data", () => {
   it("keeps breadcrumbs positional and absolute", () => {
     const schema = breadcrumbSchema([
       { name: "Home", path: "/" },
-      { name: "Shop", path: "/shop" },
+      { name: "Shop", path: "/tees" },
     ]) as Record<string, any>;
     expect(schema.itemListElement[0].position).toBe(1);
-    expect(schema.itemListElement[1].item).toMatch(/\/shop\/$/);
+    expect(schema.itemListElement[1].item).toMatch(/\/tees\/$/);
   });
 
   it("mirrors the FAQ answers one-to-one", () => {
@@ -98,7 +98,7 @@ describe("structured data", () => {
   });
 
   it("lists catalogue items positionally", () => {
-    const schema = itemListSchema(products, "All", "/shop") as Record<string, any>;
+    const schema = itemListSchema(products, "All", "/tees") as Record<string, any>;
     expect(schema.numberOfItems).toBe(products.length);
     expect(schema.itemListElement[0].name).not.toMatch(/^Sample/i);
   });

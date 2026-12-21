@@ -3,6 +3,12 @@ import { calculateOrderTotals } from "@/lib/pricing";
 import { isConfirmedPrice } from "@/lib/utils";
 import type { OrderDraft } from "@/types";
 
+/**
+ * Browser-local order handoffs behind /order/[reference]. Drafts never leave
+ * the device: they exist so the customer can reopen the prepared WhatsApp
+ * message if the app did not open. Money is always re-verified against the
+ * shared pricing module on read.
+ */
 export function saveOrderDraft(storage: Storage, draft: OrderDraft) {
   try {
     storage.setItem(`${ORDER_STORAGE_PREFIX}${draft.reference}`, JSON.stringify(draft));
@@ -27,10 +33,9 @@ export function readOrderDraft(storage: Storage, reference: string): OrderDraft 
       !Array.isArray(draft.items) ||
       draft.items.length === 0 ||
       !isConfirmedPrice(draft.subtotal) ||
-      !isConfirmedPrice(draft.bundleDiscount) ||
       !isConfirmedPrice(draft.shipping) ||
       !isConfirmedPrice(draft.total) ||
-      (draft.source !== "cart" && draft.source !== "buy-now") ||
+      draft.source !== "cart" ||
       !["fullName", "mobile", "address", "city", "state", "pinCode", "instructions"].every(
         (field) => typeof (draft.customer as unknown as Record<string, unknown>)[field] === "string",
       ) ||
@@ -49,10 +54,11 @@ export function readOrderDraft(storage: Storage, reference: string): OrderDraft 
         item.maxQuantity >= 1 &&
         typeof item.quantity === "number" &&
         Number.isInteger(item.quantity) &&
-        item.quantity >= 1 && item.quantity <= 10 &&
+        item.quantity >= 1 &&
+        item.quantity <= 10 &&
         typeof item.size === "string" &&
         typeof item.color?.name === "string" &&
-        typeof item.color?.hex === "string"
+        typeof item.color?.hex === "string",
       )
     ) {
       return null;
@@ -62,7 +68,6 @@ export function readOrderDraft(storage: Storage, reference: string): OrderDraft 
     const totals = calculateOrderTotals(draft.items);
     if (
       draft.subtotal !== totals.subtotal ||
-      draft.bundleDiscount !== totals.bundleDiscount ||
       draft.shipping !== totals.shipping ||
       draft.total !== totals.total
     ) {

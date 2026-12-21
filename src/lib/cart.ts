@@ -1,41 +1,15 @@
-import { products } from "@/data/products";
-import type { CartItem, CustomMemoryDesign, Product, ProductColor } from "@/types";
+import { getLocalCatalogue } from "@/lib/products";
+import type { CartItem, Product, ProductColor } from "@/types";
 import { clampQuantity } from "@/lib/utils";
-import { MAX_LINE_QUANTITY, originalUnitPrice, productSizePrice, unitPrice } from "@/lib/pricing";
-import { getMaxQuantity, getProductImage, getSizeOptions, isProductSoldOut } from "@/lib/products";
+import { MAX_LINE_QUANTITY } from "@/lib/pricing";
+import { getMaxQuantity, getProductImage, getSizeOptions, getSoldOutSizes, isFullySoldOut } from "@/lib/products";
 
 export const CART_STORAGE_KEY = "memory-makers:cart:v1";
-export const BUY_NOW_STORAGE_KEY = "memory-makers:buy-now:v1";
+export const CART_NOTE_STORAGE_KEY = "memory-makers:cart-note:v1";
 export const ORDER_STORAGE_PREFIX = "memory-makers:order:";
-
-export const CUSTOM_MEMORY_PRODUCT_ID = "mm-custom-memory-tee";
-export const CUSTOM_MEMORY_IMAGE = "/images/custom-memory-tee.svg";
 
 export function cartItemKey(productId: string, size: string, colorName: string) {
   return `${productId}::${size}::${colorName}`;
-}
-
-export function createCustomMemoryCartItem(design: CustomMemoryDesign, color: ProductColor, size = "M", quantity = 1): CartItem | null {
-  const text = String(design.text ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
-  const year = Number(design.year);
-  const tagNumber = String(design.tagNumber ?? "").trim();
-  if (!text || !["S", "M", "L", "XL", "XXL"].includes(size) || !Number.isInteger(year) || year < 1900 || year > 2100 || !/^MM-\d{4}$/.test(tagNumber) || !/^#[0-9a-f]{6}$/i.test(color.hex)) return null;
-  const safeColor = { name: String(color.name).slice(0, 32), hex: color.hex.toUpperCase() };
-  const key = `${cartItemKey(CUSTOM_MEMORY_PRODUCT_ID, size, safeColor.name)}::${tagNumber}`;
-  return {
-    key,
-    productId: CUSTOM_MEMORY_PRODUCT_ID,
-    slug: "make-your-memory",
-    name: `Your Memory Tee · ${text}`,
-    price: unitPrice({ productId: CUSTOM_MEMORY_PRODUCT_ID, size }),
-    compareAtPrice: originalUnitPrice({ productId: CUSTOM_MEMORY_PRODUCT_ID, size }),
-    maxQuantity: MAX_LINE_QUANTITY,
-    image: CUSTOM_MEMORY_IMAGE,
-    size,
-    color: safeColor,
-    quantity: clampQuantity(quantity, MAX_LINE_QUANTITY),
-    customization: { text, year, tagNumber },
-  };
 }
 
 export function createCartItem(
@@ -45,9 +19,14 @@ export function createCartItem(
   quantity = 1,
 ): CartItem | null {
   const verifiedColor = product.availableColors.find((candidate) => candidate.name === color.name);
+  const price = product.price;
   if (
-    isProductSoldOut(product) ||
+    typeof price !== "number" ||
+    !Number.isFinite(price) ||
+    price < 0 ||
+    isFullySoldOut(product) ||
     !getSizeOptions(product).includes(size) ||
+    getSoldOutSizes(product).includes(size) ||
     !verifiedColor ||
     !product.images[0]
   ) {
@@ -61,9 +40,9 @@ export function createCartItem(
     productId: product.id,
     slug: product.slug,
     name: product.name,
-    // Store policy price, not a value supplied by the browser or the caller.
-    price: productSizePrice(product.id, size),
-    compareAtPrice: originalUnitPrice({ productId: product.id, size }),
+    // Catalogue price, not a value supplied by the browser or the caller.
+    price,
+    compareAtPrice: product.compareAtPrice ?? price,
     maxQuantity,
     image: getProductImage(product, verifiedColor.name),
     size,
@@ -73,26 +52,14 @@ export function createCartItem(
 }
 
 /** Rebuild persisted items from trusted catalogue data; ignore malformed entries. */
-export function normalizeCartItems(value: unknown, catalogue: Product[] = products): CartItem[] {
+export function normalizeCartItems(value: unknown, catalogue: Product[] = getLocalCatalogue()): CartItem[] {
   if (!Array.isArray(value)) return [];
   const normalized: CartItem[] = [];
 
   for (const candidate of value) {
     if (!candidate || typeof candidate !== "object") continue;
     const raw = candidate as Record<string, unknown>;
-    if (typeof raw.productId !== "string") continue;
-    if (raw.productId === CUSTOM_MEMORY_PRODUCT_ID) {
-      const rawColor = raw.color as Record<string, unknown> | undefined;
-      const rawDesign = raw.customization as Record<string, unknown> | undefined;
-      if (!rawColor || typeof rawColor.name !== "string" || typeof rawColor.hex !== "string" || !rawDesign) continue;
-      const custom = createCustomMemoryCartItem({ text: String(rawDesign.text ?? ""), year: Number(rawDesign.year), tagNumber: String(rawDesign.tagNumber ?? "") }, { name: rawColor.name, hex: rawColor.hex }, typeof raw.size === "string" ? raw.size : "", typeof raw.quantity === "number" ? raw.quantity : 1);
-      if (!custom) continue;
-      const existing = normalized.find((entry) => entry.key === custom.key);
-      if (existing) existing.quantity = clampQuantity(existing.quantity + custom.quantity, existing.maxQuantity);
-      else normalized.push(custom);
-      continue;
-    }
-    if (typeof raw.size !== "string") continue;
+    if (typeof raw.productId !== "string" || typeof raw.size !== "string") continue;
 
     const product = catalogue.find((item) => item.id === raw.productId);
     const rawColor = raw.color as Record<string, unknown> | undefined;
@@ -101,7 +68,7 @@ export function normalizeCartItems(value: unknown, catalogue: Product[] = produc
     const item = createCartItem(
       product,
       raw.size,
-      { name: rawColor.name, hex: "" },
+      { name: rawColor.name, hex: typeof rawColor.hex === "string" ? rawColor.hex : "" },
       typeof raw.quantity === "number" ? raw.quantity : 1,
     );
     if (!item) continue;
@@ -166,7 +133,7 @@ export function cartReducer(state: CartItem[], action: CartAction): CartItem[] {
   }
 }
 
-export function readStoredCart(storage: Storage, catalogue: Product[] = products): CartItem[] {
+export function readStoredCart(storage: Storage, catalogue: Product[] = getLocalCatalogue()): CartItem[] {
   try {
     const raw = storage.getItem(CART_STORAGE_KEY);
     if (!raw) return [];
@@ -178,12 +145,23 @@ export function readStoredCart(storage: Storage, catalogue: Product[] = products
   }
 }
 
-export function readStoredBuyNow(storage: Storage, catalogue: Product[] = products): CartItem | null {
+/** The free-text note the customer attaches to their bag at checkout. */
+export function readStoredCartNote(storage: Storage): string {
   try {
-    const raw = storage.getItem(BUY_NOW_STORAGE_KEY);
-    if (!raw) return null;
-    return normalizeCartItems([JSON.parse(raw)], catalogue)[0] ?? null;
+    return (storage.getItem(CART_NOTE_STORAGE_KEY) ?? "").slice(0, 500);
   } catch {
-    return null;
+    return "";
   }
 }
+
+export function writeStoredCartNote(storage: Storage, note: string) {
+  try {
+    const trimmed = note.slice(0, 500);
+    if (trimmed) storage.setItem(CART_NOTE_STORAGE_KEY, trimmed);
+    else storage.removeItem(CART_NOTE_STORAGE_KEY);
+  } catch {
+    // Storage can be unavailable; the in-memory note still works.
+  }
+}
+
+export { MAX_LINE_QUANTITY };

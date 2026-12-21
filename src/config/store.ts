@@ -36,13 +36,11 @@ export const storeConfig = {
     free: true,
     label: "FREE",
     information:
-      "Shipping is free on every order. Add four or more tees and ₹600 is taken off the order once. Delivery timing is confirmed directly on WhatsApp before an order is accepted.",
+      "Shipping is free on every order. Delivery timing is shown on the Shipping page and confirmed by email when your order is placed.",
   },
   offers: {
     unitPrice: 600,
     originalUnitPrice: 1200,
-    bundleQuantity: 4,
-    bundleDiscount: 600,
   },
 } as const;
 

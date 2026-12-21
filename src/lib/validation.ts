@@ -1,7 +1,46 @@
 import type { CheckoutCustomer, CheckoutErrors } from "@/types";
 
+/**
+ * Contact form validation — shared by the form UI and /api/contact so the
+ * client and server agree on what a valid message is.
+ */
+
+export interface ContactFields {
+  name: string;
+  email: string;
+  message: string;
+}
+
+export type ContactErrors = Partial<Record<keyof ContactFields, string>>;
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function validateContact(fields: ContactFields): ContactErrors {
+  const errors: ContactErrors = {};
+
+  const name = fields.name.trim();
+  if (name.length < 2) errors.name = "Please add your name.";
+  else if (name.length > 120) errors.name = "Name must be 120 characters or fewer.";
+
+  const email = fields.email.trim().toLowerCase();
+  if (!EMAIL_PATTERN.test(email)) errors.email = "Please add a valid email address.";
+  else if (email.length > 254) errors.email = "Email must be 254 characters or fewer.";
+
+  const message = fields.message.trim();
+  if (message.length < 10) errors.message = "Please write a slightly longer message (10 characters or more).";
+  else if (message.length > 4000) errors.message = "Message must be 4000 characters or fewer.";
+
+  return errors;
+}
+
+export function hasContactErrors(errors: ContactErrors) {
+  return Object.keys(errors).length > 0;
+}
+
+/* ---------------------------------- WhatsApp checkout ------------------- */
+
 export function normalizeIndianMobile(value: string) {
-  const digits = value.replace(/\D/g, "");
+  const digits = String(value ?? "").replace(/\D/g, "");
   if (digits.length === 12 && digits.startsWith("91")) return digits.slice(2);
   if (digits.length === 11 && digits.startsWith("0")) return digits.slice(1);
   return digits;

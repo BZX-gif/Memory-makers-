@@ -1,18 +1,17 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Info, LockKeyhole, MessageCircle, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ArrowRight, LockKeyhole, MessageCircle, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 import { FormField } from "@/components/checkout/FormField";
-import { hasConfiguredWhatsApp, storeConfig } from "@/config/store";
+import { hasConfiguredWhatsApp } from "@/config/store";
 import { useCart } from "@/context/CartContext";
+import { useCheckout } from "@/context/useCheckout";
 import { saveOrderDraft } from "@/lib/order";
 import { calculateLineTotal, calculateOrderTotals, SHIPPING_LABEL } from "@/lib/pricing";
-import { formatINR } from "@/lib/utils";
-import { getDisplayTitle } from "@/lib/seo";
-import { BundleProgress } from "@/components/cart/BundleProgress";
+import { formatINR, getDisplayTitle } from "@/lib/utils";
 import { OrderBreakdown } from "@/components/cart/OrderBreakdown";
 import { hasCheckoutErrors, validateCheckout } from "@/lib/validation";
 import { buildWhatsAppMessage, buildWhatsAppUrl, generateOrderReference } from "@/lib/whatsapp";
@@ -28,15 +27,24 @@ const emptyCustomer: CheckoutCustomer = {
   instructions: "",
 };
 
+/**
+ * WHATSAPP CHECKOUT (the store's primary buy flow).
+ *
+ * The customer reviews the bag, fills in delivery details, and submitting
+ * prepares the itemised order message, opens wa.me, and lands on the
+ * /order/[reference] handoff page. Nothing is stored anywhere but this
+ * browser. A secondary "Pay online" path keeps the hosted checkout
+ * (Shopify/Stripe) one click away for customers who prefer card payment.
+ */
 export function CheckoutView() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { items, itemCount, buyNowItem, hydrated } = useCart();
+  const { items, itemCount, note, hydrated } = useCart();
+  const { beginCheckout, checkingOut, error: hostedError, dismissError } = useCheckout();
   const [customer, setCustomer] = useState<CheckoutCustomer>(emptyCustomer);
   const [errors, setErrors] = useState<CheckoutErrors>({});
   const [submitError, setSubmitError] = useState("");
-  const isBuyNow = searchParams.get("mode") === "buy-now";
-  const checkoutItems = useMemo(() => (isBuyNow ? (buyNowItem ? [buyNowItem] : []) : items), [buyNowItem, isBuyNow, items]);
+  const checkoutItems = items;
   // One shared calculation: cart, checkout, order draft and WhatsApp agree.
   const totals = useMemo(() => calculateOrderTotals(checkoutItems), [checkoutItems]);
 
@@ -74,7 +82,7 @@ export function CheckoutView() {
       pinCode: customer.pinCode.trim(),
       instructions: customer.instructions.trim(),
     };
-    const message = buildWhatsAppMessage({ reference, customer: cleanCustomer, items: checkoutItems });
+    const message = buildWhatsAppMessage({ reference, customer: cleanCustomer, items: checkoutItems, note });
     const whatsappUrl = buildWhatsAppUrl(message);
 
     if (!whatsappUrl) {
@@ -85,11 +93,10 @@ export function CheckoutView() {
     const draft: OrderDraft = {
       reference,
       createdAt: new Date().toISOString(),
-      source: isBuyNow ? "buy-now" : "cart",
+      source: "cart",
       customer: cleanCustomer,
       items: checkoutItems,
       subtotal: totals.subtotal,
-      bundleDiscount: totals.bundleDiscount,
       shipping: totals.shipping,
       total: totals.total,
       message,
@@ -124,12 +131,9 @@ export function CheckoutView() {
       <div className="frame flex min-h-[70vh] flex-col items-center justify-center py-16 text-center">
         <ShoppingBag size={34} strokeWidth={1.2} />
         <p className="eyebrow mt-7 text-muted">Checkout / Nothing to check out</p>
-        <h1 className="mt-5 text-5xl font-semibold uppercase tracking-[-0.055em] sm:text-7xl">{isBuyNow ? "Selection missing." : "Your bag is empty."}</h1>
-        <p className="mt-5 max-w-md text-sm leading-7 text-muted">{isBuyNow ? "Your Buy Now selection may have expired or been cleared. Your main shopping bag has not been changed." : "Choose a piece, size and colour before coming to checkout."}</p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link href="/shop" className="button-dark">Explore collection <ArrowRight size={15} /></Link>
-          {isBuyNow && items.length > 0 && <Link href="/checkout" className="button-light">Checkout your bag instead</Link>}
-        </div>
+        <h1 className="mt-5 text-5xl font-semibold uppercase tracking-[-0.055em] sm:text-7xl">Your bag is empty.</h1>
+        <p className="mt-5 max-w-md text-sm leading-7 text-muted">Choose a piece, size and colour before coming to checkout.</p>
+        <Link href="/tees/" className="button-dark mt-8">Explore collection <ArrowRight size={15} /></Link>
       </div>
     );
   }
@@ -137,10 +141,9 @@ export function CheckoutView() {
   return (
     <div className="frame py-12 sm:py-16">
       <header className="border-b border-ink/20 pb-8">
-        <Link href={isBuyNow ? `/product/${checkoutItems[0].slug}` : "/cart"} className="text-link mb-8"><ArrowLeft size={14} /> {isBuyNow ? "Back to product" : "Back to bag"}</Link>
-        <p className="eyebrow text-muted">{isBuyNow ? "Direct checkout / This piece only" : "Review your selection / Order request"}</p>
+        <Link href="/cart" className="text-link mb-8"><ArrowLeft size={14} /> Back to bag</Link>
+        <p className="eyebrow text-muted">Review your selection / Order request</p>
         <h1 className="mt-4 text-[clamp(3.7rem,8vw,8rem)] font-black uppercase leading-[0.84] tracking-tightest">Almost <span className="font-serif font-normal normal-case italic tracking-normal">yours.</span></h1>
-        {isBuyNow && <p className="mt-5 flex items-start gap-2 text-xs leading-relaxed text-muted"><Info size={14} className="mt-0.5 shrink-0" /> Only this Buy Now item is included. Your bag{itemCount > 0 ? ` with ${itemCount} ${itemCount === 1 ? "item" : "items"}` : ""} remains saved separately.</p>}
       </header>
 
       <div className="mt-10 grid gap-12 lg:grid-cols-12 lg:gap-12">
@@ -185,11 +188,11 @@ export function CheckoutView() {
             <div className="border border-ink/20 bg-chalk p-5 sm:p-6">
               <MessageCircle size={23} strokeWidth={1.3} aria-hidden="true" />
               <h3 className="mt-4 text-sm font-semibold uppercase">You stay in control.</h3>
-              <p className="mt-3 text-xs leading-6 text-muted">You’ll be redirected to WhatsApp to send your order request. Review the prepared message and manually press <strong className="font-semibold text-ink">SEND</strong>. Your order will be confirmed by our team—not by this website.</p>
+              <p className="mt-3 text-xs leading-6 text-muted">You&rsquo;ll be redirected to WhatsApp to send your order request. Review the prepared message and manually press <strong className="font-semibold text-ink">SEND</strong>. Your order will be confirmed by our team&mdash;not by this website.</p>
               <ul className="mt-4 space-y-2 text-[10px] leading-relaxed text-muted">
                 <li>— No card, UPI or payment details are requested.</li>
                 <li>— Opening WhatsApp does not place or confirm an order.</li>
-                <li>— Shipping is free on every order. Tees are ₹600 each, less ₹600 once four or more tees are added. Frame prices depend on size and do not count towards the tee offer.</li>
+                <li>— Shipping is free on every order. Prices are per the catalogue (₹600, MRP ₹1,200).</li>
               </ul>
             </div>
           </section>
@@ -202,10 +205,28 @@ export function CheckoutView() {
 
           {submitError && <div className="mt-6 border border-[#9d291f]/40 p-4 text-xs leading-6 text-[#79221b]" role="alert">{submitError}</div>}
 
-          <button type="submit" className="button-dark mt-7 w-full sm:min-h-14">
+          <button type="submit" className="button-vermilion mt-7 w-full sm:min-h-14">
             Place order on WhatsApp <ArrowRight size={16} strokeWidth={1.5} />
           </button>
           <p className="mt-4 flex items-start justify-center gap-2 text-center text-[9px] uppercase leading-relaxed tracking-[0.1em] text-muted"><LockKeyhole size={12} className="shrink-0" /> Details stay in your browser and in the message you choose to send.</p>
+
+          <div className="mt-8 border-t border-ink/15 pt-6 text-center">
+            <p className="text-[10px] uppercase tracking-[0.1em] text-muted">Prefer to pay by card or UPI?</p>
+            <button
+              type="button"
+              onClick={() => void beginCheckout()}
+              disabled={checkingOut}
+              className="button-light mt-3 w-full disabled:cursor-wait disabled:opacity-60 sm:w-auto sm:min-w-72"
+            >
+              {checkingOut ? "Opening secure checkout…" : "Pay online instead"}
+            </button>
+            {hostedError && (
+              <p className="mx-auto mt-3 max-w-md text-[11px] leading-5 text-[#79221b]" role="alert">
+                {hostedError}{" "}
+                <button type="button" onClick={dismissError} className="underline underline-offset-2">dismiss</button>
+              </p>
+            )}
+          </div>
         </form>
 
         <aside className="order-1 h-fit border border-ink/10 bg-chalk p-6 sm:p-8 lg:sticky lg:top-36 lg:order-2 lg:col-span-5" aria-labelledby="checkout-summary">
@@ -220,18 +241,21 @@ export function CheckoutView() {
                 <div className="min-w-0">
                   <h3 className="text-xs font-semibold uppercase">{getDisplayTitle(item.name)}</h3>
                   <p className="mt-2 text-[10px] leading-relaxed text-muted">Size {item.size} / {item.color.name}<br />Qty {item.quantity} × {formatINR(item.price)} {item.compareAtPrice > item.price && <span className="line-through">{formatINR(item.compareAtPrice)}</span>}</p>
-                  {item.customization && <p className="mt-1 text-[10px] text-muted">“{item.customization.text}” · {item.customization.year} · {item.customization.tagNumber}</p>}
                 </div>
                 <p className="text-xs font-medium tabular-nums">{formatINR(calculateLineTotal(item))}</p>
               </li>
             ))}
           </ul>
-          {totals.teeCount > 0 && <BundleProgress totals={totals} className="mt-5 border-t border-ink/15 pt-5" />}
+          {note.trim() && (
+            <p className="mt-4 border-t border-ink/15 pt-4 text-[10px] leading-5 text-muted">
+              <span className="font-semibold uppercase tracking-[0.08em]">Note for the store:</span> {note.trim()}
+            </p>
+          )}
           <OrderBreakdown totals={totals} className="mt-5 border-t border-ink/15 pt-5" />
           <p className="mt-4 flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.1em] text-muted">
             Shipping {SHIPPING_LABEL} · Final amount shown above
           </p>
-          {!isBuyNow && <Link href="/cart" className="mt-5 inline-block text-[10px] uppercase tracking-[0.1em] text-muted underline underline-offset-4">Edit bag</Link>}
+          <Link href="/cart" className="mt-5 inline-block text-[10px] uppercase tracking-[0.1em] text-muted underline underline-offset-4">Edit bag</Link>
         </aside>
       </div>
     </div>
