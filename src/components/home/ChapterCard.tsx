@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import { useCart } from "@/context/CartContext";
@@ -9,12 +10,13 @@ import { getSizeOptions, getSoldOutSizes, isFullySoldOut } from "@/lib/products"
 import { formatINR, getDisplayTitle } from "@/lib/utils";
 import type { Product } from "@/types";
 
-type Chapter = { number: string; title: string; description: string; fill: string; bg: string; rotate: string; category: Product["category"] };
+type Chapter = { number: string; title: string; description: string; fill: string; bg: string; rotate: string; category: Product["category"]; image?: string };
 
 /**
  * Shop card on the homepage: the approved chapter-card shell (dashed stitched
- * border, drawn tee, float animation) now presenting a real tee — name, price,
- * Quick add pill and a link through to /tees/[slug].
+ * border, floating visual, float animation) now presenting a real tee with its
+ * studio photograph — name, price, Quick add pill and a link through to
+ * /tees/[slug]. The drawn SVG tee remains as a fallback when no image is set.
  */
 export function ChapterCard({ chapter, product }: { chapter: Chapter; product: Product }) {
   const { addItem, openDrawer } = useCart();
@@ -53,9 +55,21 @@ export function ChapterCard({ chapter, product }: { chapter: Chapter; product: P
         href={`/tees/${product.slug}/`}
         className="chapter-visual"
         aria-label={`${title} — view product page`}
+        data-cursor-photo
         tabIndex={-1}
       >
-        <TeeIllustration fill={teeFill} className="chapter-tee chapter-tee-fallback" />
+        {chapter.image ? (
+          <Image
+            src={chapter.image}
+            alt={`${title} — studio photograph of the featured tee`}
+            width={800}
+            height={1000}
+            sizes="(max-width: 620px) 78vw, (max-width: 1100px) 40vw, 340px"
+            className="chapter-photo"
+          />
+        ) : (
+          <TeeIllustration fill={teeFill} className="chapter-tee chapter-tee-fallback" />
+        )}
       </Link>
       <span className="chapter-copy">
         <Link href={`/tees/${product.slug}/`} className="chapter-title-link">

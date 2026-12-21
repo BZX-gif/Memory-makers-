@@ -3,10 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type Lenis from "lenis";
 
-const SHUTTER = <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5.5h16a2.5 2.5 0 0 1 2.5 2.5v16a2.5 2.5 0 0 1-2.5 2.5H8A2.5 2.5 0 0 1 5.5 24V8A2.5 2.5 0 0 1 8 5.5Z" fill="none" stroke="currentColor" strokeWidth="1.7"/><circle cx="16" cy="16" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.7"/><path d="m16 9.5 3.1 5.2M21.6 19.3l-6.1-.2M12.3 21.6l1.8-5.8M9.8 13l5.7 1.7M19.9 10.6l-1.7 5.8" fill="none" stroke="currentColor" strokeWidth="1.2"/></svg>;
-
 export function MotionFoundation() {
-  const cursorRef = useRef<HTMLDivElement>(null);
   const [count, setCount] = useState<string | null>(null);
 
   useEffect(() => {
@@ -92,15 +89,6 @@ export function MotionFoundation() {
         const shirt = root.querySelector<HTMLElement>(".hero-shirt");
         const cards = Array.from(root.querySelectorAll<HTMLElement>(".memory-polaroid"));
         const onMove = (event: PointerEvent) => {
-          const target = event.target instanceof Element ? event.target : null;
-          const photo = Boolean(target?.closest(".memory-polaroid"));
-          const link = Boolean(target?.closest("a,button"));
-          if (cursorRef.current) {
-            cursorRef.current.dataset.active = "true";
-            cursorRef.current.dataset.mode = photo ? "photo" : link ? "link" : "normal";
-            cursorRef.current.style.left = `${event.clientX}px`;
-            cursorRef.current.style.top = `${event.clientY}px`;
-          }
           if (!hero || !shirt) return;
           const bounds = hero.getBoundingClientRect();
           const x = (event.clientX - bounds.left) / bounds.width - .5;
@@ -115,16 +103,13 @@ export function MotionFoundation() {
             });
           }
         };
-        const onLeave = () => { if (cursorRef.current) { cursorRef.current.dataset.mode = "normal"; cursorRef.current.dataset.active = "false"; } };
         const resetHero = () => {
           shirt?.style.setProperty("--tilt-x", "0deg"); shirt?.style.setProperty("--tilt-y", "0deg");
           cards.forEach((card) => { card.style.setProperty("--parallax-x", "0px"); card.style.setProperty("--parallax-y", "0px"); });
         };
         window.addEventListener("pointermove", onMove, { passive: true });
-        root.addEventListener("pointerleave", onLeave);
         hero?.addEventListener("pointerleave", resetHero);
-        pointerCleanup = () => { window.removeEventListener("pointermove", onMove); root.removeEventListener("pointerleave", onLeave); hero?.removeEventListener("pointerleave", resetHero); };
-        root.dataset.cursorEnabled = "true";
+        pointerCleanup = () => { window.removeEventListener("pointermove", onMove); hero?.removeEventListener("pointerleave", resetHero); };
 
         const magnets = Array.from(root.querySelectorAll<HTMLElement>(".pill-button"));
         const handlers = magnets.map((button) => {
@@ -155,13 +140,11 @@ export function MotionFoundation() {
       originalHeadline.forEach(({ element, content }) => { element.textContent = content; element.removeAttribute("aria-hidden"); });
       pointerCleanup?.();
       magnetsCleanup?.();
-      root.removeAttribute("data-cursor-enabled");
     };
   }, []);
 
   return <>
     <div className="memory-grain" aria-hidden="true" />
     {count && <div className={`film-loader${count === "developing" ? " is-developing" : ""}`} role="status" aria-live="polite" aria-label={count === "developing" ? "Developing your memory" : `Memory Makers opens in ${count}`}><div className="loader-frame"><span>{count === "developing" ? "MM / 001" : count}</span><i>MEMORY MAKERS · FRAME ONE</i></div></div>}
-    <div ref={cursorRef} className="memory-cursor" data-mode="normal" aria-hidden="true"><span className="cursor-dot"/><span className="cursor-ring"/>{SHUTTER}</div>
   </>;
 }
